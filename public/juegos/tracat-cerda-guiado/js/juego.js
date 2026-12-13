@@ -142,6 +142,7 @@ document.addEventListener(
 
         function actualizarTablero() {
             const recogidos = contarPergaminos();
+            partida.recogidos = recogidos;
             const faltaPlaza = mapa.plaza !== -1 && !partida.camino.includes(mapa.plaza);
             partida.pista = faltaPlaza && recogidos > 0 ? "irPlaza"
                 : recogidos < mapa.totalPergaminos ? "continuar" : "irMeta";
@@ -171,7 +172,6 @@ document.addEventListener(
             descubrimiento.dataset.etapa = String(indice + 1);
             elementos.logro.textContent = `${diccionario.logro} · ${indice + 1} / ${niveles.length}`;
             elementos.hallazgo.textContent = ficha.titulo;
-            elementos.aprendizaje.textContent = ficha.idea;
             elementos.reto.textContent = ficha.reto;
             avanzar.textContent = indice === niveles.length - 1 ? diccionario.lineaTiempo : diccionario.siguiente;
             marcarDetalle(false);
@@ -180,7 +180,9 @@ document.addEventListener(
 
         function marcarDetalle(activo) {
             descubrimiento.dataset.detalle = String(activo);
-            elementos.explorar.setAttribute("aria-pressed", String(activo));
+            const ficha = diccionario.descubrimientos[partida.numero];
+            elementos.aprendizaje.textContent = activo ? ficha.idea : ficha.pistas.map(pista => pista.split(" · ").at(-1)).join(" · ");
+            elementos.explorar.setAttribute("aria-expanded", String(activo));
             elementos.explorar.textContent = activo ? diccionario.ocultar
                 : diccionario.descubrimientos[partida.numero].explorar;
         }

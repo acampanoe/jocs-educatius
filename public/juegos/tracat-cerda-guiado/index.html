@@ -95,43 +95,44 @@
         <div class="postal">
             <div class="miniatura" aria-hidden="true">
                 <svg viewBox="0 0 240 120" width="240" height="120">
-                    <defs>
-                        <path id="manzana" d="M0 10 10 0H44L54 10V44L44 54H10L0 44Z"/>
-                    </defs>
-                    <g fill="#c97952" stroke="#984b32" stroke-width="2">
-                        <use href="#manzana" x="13" y="-8"/><use href="#manzana" x="93" y="-8"/>
-                        <use href="#manzana" x="173" y="-8"/><use href="#manzana" x="13" y="74"/>
-                        <use href="#manzana" x="93" y="74"/><use href="#manzana" x="173" y="74"/>
-                    </g>
-                    <path stroke="#f1c39b" stroke-width="24" stroke-dasharray="24 56" d="M28 19H220M28 101H220"/>
-                    <g class="jardin">
-                        <use href="#manzana" x="93" y="74" fill="#84a46b" stroke="#416644" stroke-width="2"/>
-                        <path stroke="#eee2bd" stroke-width="4" d="M120 74V120M93 101H147"/>
-                        <g fill="#38654a"><circle cx="107" cy="88" r="7"/><circle cx="134" cy="110" r="7"/></g>
-                    </g>
-                    <path class="itinerario" d="M80 109V60H160V11" stroke="#07597f" fill="none" stroke-width="6" stroke-linejoin="round"/>
-                    <g fill="#fff5da" stroke="#07597f" stroke-width="5"><circle cx="80" cy="109" r="7"/><circle cx="160" cy="11" r="7"/></g>
-                    <g class="fuente" stroke-width="5">
-                        <circle cx="160" cy="60" r="24" fill="#fff4d8" stroke="#80522f"/>
-                        <circle cx="160" cy="60" r="13" fill="#6cc5ce" stroke="#07597f"/>
-                    </g>
-                    <g class="detalle" fill="none" stroke="#8b3418" stroke-linecap="round">
-                        <path class="cortes" stroke-width="6" d="M57 46l10 -10 M93 36l10 10 M57 74l10 10 M93 84l10 -10"/>
-                        <g class="copas" stroke-width="3">
-                            <circle cx="107" cy="88" r="11"/><circle cx="134" cy="110" r="10"/>
+                    <g class="cruce" fill="#bf6842" stroke="#7d4025" stroke-width="2">
+                        <path class="antes" d="M25 0H107V47H25Z M133 0H215V47H133Z M25 73H107V120H25Z M133 73H215V120H133Z"/>
+                        <g class="despues">
+                            <path d="M25 0H107V27L87 47H25Z M133 0H215V47H153L133 27Z M25 73H87L107 93V120H25Z M153 73H215V120H133V93Z"/>
+                            <path d="M120 32L92 60" fill="none" stroke="#07597f" stroke-dasharray="4 3" stroke-width="3"/>
                         </g>
-                        <path class="calles" stroke-width="5" d="M160 4V32M160 88V116M103 60H132M188 60H231"/>
+                        <g fill="#07597f" stroke="white"><circle cx="120" cy="32" r="6"/><circle cx="92" cy="60" r="6"/></g>
+                    </g>
+                    <g class="patio">
+                        <rect x="45" y="12" width="150" height="96" rx="6" fill="#be6841"/>
+                        <rect x="70" y="35" width="100" height="50" fill="#f3d9ae"/>
+                        <g class="despues">
+                            <path fill="#94b772" d="M45 35H195V85H45Z"/>
+                            <path stroke="#fff1cd" stroke-width="7" d="M45 60H195M120 35V85"/>
+                            <g fill="#336448"><circle cx="68" cy="47" r="8"/><circle cx="98" cy="73" r="8"/><circle cx="146" cy="47" r="8"/><circle cx="173" cy="73" r="8"/></g>
+                        </g>
+                    </g>
+                    <g class="glories" fill="none" stroke-width="6">
+                        <path stroke="#07597f" d="M0 60H240"/>
+                        <path stroke="#924429" d="M12 116L228 4"/>
+                        <path stroke="#38654a" d="M60 0L180 120"/>
+                        <circle class="antes" cx="120" cy="60" r="32" fill="#f0dfbe"/>
+                        <g class="despues">
+                            <circle cx="120" cy="60" r="11" fill="#ffdb74" stroke="#503614" stroke-width="3"/>
+                            <rect x="82" y="79" width="76" height="26" rx="6" fill="#163c50"/>
+                            <text x="120" y="97" text-anchor="middle" fill="white" font-size="15">Glòries</text>
+                        </g>
                     </g>
                 </svg>
             </div>
             <div class="lectura">
                 <strong id="logro"></strong>
                 <h2 id="hallazgo"></h2>
-                <p id="aprendizaje"></p>
-                <button type="button" class="boton" id="explorar" aria-pressed="false"></button>
+                <p id="aprendizaje" aria-live="polite"></p>
+                <button type="button" class="boton" id="explorar" aria-controls="aprendizaje" aria-expanded="false" autofocus></button>
                 <p id="reto"></p>
                 <div class="opciones">
-                    <button class="boton boton-principal" id="avanzar" autofocus></button>
+                    <button class="boton boton-principal" id="avanzar"></button>
                     <button class="boton" id="revisar" data-texto="verRuta"></button>
                 </div>
             </div>

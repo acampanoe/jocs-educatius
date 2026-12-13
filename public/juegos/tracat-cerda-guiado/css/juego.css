@@ -531,8 +531,6 @@
     border-bottom: 1px solid #dabd91;
 }
 .miniatura svg { height: min(18dvh, 8rem); width: auto; }
-[data-etapa="1"] .jardin,
-#descubrimiento:not([data-etapa="3"]) .fuente { display: none; }
 .lectura { padding: clamp(1rem, 3vh, 1.65rem); }
 #logro { color: #176044; font-size: 1rem; }
 #logro::before { content: "✓ "; }
@@ -543,15 +541,12 @@
 .opciones button { flex: 1 1 auto; min-height: 44px; }
 @media (max-height: 510px) and (max-width: 559px) { .miniatura svg { height: 5rem; } }
 @media (prefers-reduced-motion: no-preference) {
-    #descubrimiento[open] .itinerario {
-        stroke-dasharray: 190;
-        animation: dibujar 650ms ease-out;
-    }
+    [data-detalle="true"] .despues { animation: revelar .32s ease-out; }
     .casilla.trazada[data-tipo="pergamino"] .pergamino {
         animation: recoger 450ms ease-out;
     }
 }
-@keyframes dibujar { from { stroke-dashoffset: 190; } to { stroke-dashoffset: 0; } }
+@keyframes revelar { from { opacity: 0; } to { opacity: 1; } }
 @keyframes recoger {
     0% { visibility: visible; opacity: 1; scale: 1; }
     35% { visibility: visible; opacity: 1; scale: 1.2; }
@@ -581,12 +576,13 @@
     box-shadow: 0 0 0 2px #714517;
 }
 #explorar { color: #07597f; border-color: currentColor; background: #fffaf0; min-height: 42px; }
-#explorar[aria-pressed="true"] { background: #07597f; color: white; }
-.detalle, .detalle > * { display: none; }
-[data-detalle="true"] .detalle,
-[data-etapa="1"] .cortes,
-[data-etapa="2"] .copas,
-[data-etapa="3"] .calles { display: inline; }
+#explorar[aria-expanded="true"] { background: #07597f; color: white; }
+.cruce, .patio, .glories,
+[data-detalle="false"] .despues,
+[data-detalle="true"] .antes { display: none; }
+[data-etapa="1"] .cruce,
+[data-etapa="2"] .patio,
+[data-etapa="3"] .glories { display: inline; }
 @media (max-width: 550px) {
     .juego-trazado .cabecera .marca { display: none; }
     .juego-trazado .campo-en-linea { width: 100%; justify-content: space-between; }

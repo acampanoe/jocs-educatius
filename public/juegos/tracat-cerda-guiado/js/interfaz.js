@@ -199,7 +199,11 @@ export function pintarTextos(elementos, partida, diccionario) {
 export function pintarAviso(aviso, partida, diccionario) {
     let texto = diccionario[partida.mensaje];
     if (partida.mensaje === "continuar") texto = diccionario[partida.pista] ?? texto;
-    if (partida.mensaje === "notaPergamino" || partida.mensaje === "continuaPlaza") {
+    if (partida.mensaje === "notaPergamino") {
+        const ficha = diccionario.descubrimientos[partida.numero];
+        texto = ficha.pistas[partida.recogidos - 1] + " · " + diccionario[partida.pista];
+    }
+    if (partida.mensaje === "continuaPlaza") {
         texto += " " + diccionario[partida.pista];
     }
     if (partida.mensaje === "victoria") {

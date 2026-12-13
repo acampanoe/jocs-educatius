@@ -79,29 +79,32 @@ export function prepararMapa({ mapa: filas, limite, escena, ejes, pasosCerrados 
 export const textos = {
     ca: {
         sonido: "So",
-        ocultar: "Amaga la pista",
+        ocultar: "Torna a comparar",
         irPlaza: "Passa per la plaça.",
         irMeta: "Ves a la meta.",
         verRuta: "Veure la ruta",
         logro: "Nivell superat",
         descubrimientos: [
             {
-                titulo: "El xamfrà",
-                idea: "Una cantonada retallada deixa més espai a la cruïlla.",
-                explorar: "Veure els xamfrans",
-                reto: "Nivell 2 · Recull dos pergamins sense travessar els parcs."
+                titulo: "Per què va retallar Cerdà les cantonades?",
+                pistas: ["El pla de Cerdà és del 1859."],
+                explorar: "Retalla les cantonades",
+                idea: "Cerdà va proposar xamfrans perquè, en arribar a la cruïlla, es veiés abans qui venia per l’altre carrer.",
+                reto: "Nivell 2 · Què amagaven les illes del plànol original?"
             },
             {
-                titulo: "Ombra a la ciutat",
-                idea: "Els arbres fan ombra i ajuden a refrescar els carrers.",
-                explorar: "Localitzar els arbres",
-                reto: "Nivell 3 · Passa per la plaça i recull tres pergamins."
+                titulo: "On cabia un jardí?",
+                pistas: ["Imagina una illa oberta.", "Només hi ha edificis a dos costats."],
+                explorar: "Obre l’illa",
+                idea: "En un dels seus dissenys, Cerdà va situar dos blocs en paral·lel. Entre ells va deixar espai per a un jardí veïnal.",
+                reto: "Nivell 3 · Tres pergamins, tres avingudes. Passa per la plaça."
             },
             {
-                titulo: "Barri connectat!",
-                idea: "Una plaça connecta diversos carrers. Per això és un bon punt de trobada.",
-                explorar: "Veure els carrers que s’uneixen",
-                reto: "Repte opcional · Quin metro és més a prop de la font?"
+                titulo: "Quina plaça havia de ser el nou centre?",
+                pistas: ["Primera pista · Diagonal", "Segona pista · Meridiana", "Tercera pista · Gran Via"],
+                explorar: "Uneix les tres avingudes",
+                idea: "Glòries! Cerdà va imaginar el nou centre de Barcelona on es creuen la Diagonal, la Meridiana i la Gran Via.",
+                reto: "Plànol complet · Has descobert tres idees de Cerdà."
             },
         ],
         titulo: "Traça el camí de Cerdà",
@@ -183,29 +186,32 @@ export const textos = {
     },
     es: {
         sonido: "Sonido",
-        ocultar: "Ocultar pista",
+        ocultar: "Volver a comparar",
         irPlaza: "Pasa por la plaza.",
         irMeta: "Ve a Meta.",
         verRuta: "Ver mi ruta",
         logro: "Nivel completado",
         descubrimientos: [
             {
-                titulo: "El chaflán",
-                idea: "Una esquina recortada deja más espacio en el cruce.",
-                explorar: "Ver los chaflanes",
-                reto: "Nivel 2 · Recoge dos pergaminos sin cruzar los parques."
+                titulo: "¿Por qué cortó Cerdà las esquinas?",
+                pistas: ["Cerdà trazó su plan en 1859."],
+                explorar: "Recorta las esquinas",
+                idea: "Cerdà propuso chaflanes para que, al llegar al cruce, se viera antes quién venía por la otra calle.",
+                reto: "Nivel 2 · ¿Qué escondían las manzanas del plano original?"
             },
             {
-                titulo: "Sombra en la ciudad",
-                idea: "Los árboles dan sombra y ayudan a refrescar las calles.",
-                explorar: "Localizar los árboles",
-                reto: "Nivel 3 · Pasa por la plaza y recoge tres pergaminos."
+                titulo: "¿Dónde cabía un jardín?",
+                pistas: ["Imagina una manzana sin cerrar.", "Solo hay edificios en dos lados."],
+                explorar: "Abrir la manzana",
+                idea: "En uno de sus diseños, Cerdà situó dos bloques en paralelo. Entre ellos dejó espacio para un jardín vecinal.",
+                reto: "Nivel 3 · Tres pergaminos, tres avenidas. Pasa por la plaza."
             },
             {
-                titulo: "¡Barrio conectado!",
-                idea: "Una plaza conecta varias calles. Por eso es un buen punto de encuentro.",
-                explorar: "Ver las calles que se unen",
-                reto: "Reto opcional · ¿Qué metro queda más cerca de la fuente?"
+                titulo: "¿Qué plaza iba a ser el nuevo centro?",
+                pistas: ["Primera pista · Diagonal", "Segunda pista · Meridiana", "Tercera pista · Gran Via"],
+                explorar: "Unir las tres avenidas",
+                idea: "¡Glòries! Cerdà imaginó el nuevo centro de Barcelona donde se cruzan la Diagonal, la Meridiana y la Gran Via.",
+                reto: "Plano completo · Has descubierto tres ideas de Cerdà."
             },
         ],
         titulo: "Traza el camino de Cerdà",
@@ -288,29 +294,32 @@ export const textos = {
     },
     en: {
         sonido: "Sound",
-        ocultar: "Hide hint",
+        ocultar: "Compare again",
         irPlaza: "Go through the square.",
         irMeta: "Go to the finish.",
         verRuta: "View my route",
         logro: "Level complete",
         descubrimientos: [
             {
-                titulo: "The chamfer",
-                idea: "A cut-off corner makes more room at a crossing.",
-                explorar: "Show the chamfers",
-                reto: "Level 2 · Collect two scrolls without crossing the parks."
+                titulo: "Why did Cerdà cut off the corners?",
+                pistas: ["Cerdà drew up his plan in 1859."],
+                explorar: "Cut the corners",
+                idea: "Cerdà proposed chamfers so people approaching a crossing could see who was coming along the other street sooner.",
+                reto: "Level 2 · What was hidden inside the blocks on the original plan?"
             },
             {
-                titulo: "Shade in the city",
-                idea: "Trees give us shade and help cool our streets.",
-                explorar: "Spot the trees",
-                reto: "Level 3 · Visit the square and collect three scrolls."
+                titulo: "Where could a garden fit?",
+                pistas: ["Imagine an open block.", "Only two sides have buildings."],
+                explorar: "Open the block",
+                idea: "In one design, Cerdà placed two rows of buildings facing each other. He left space for a shared garden between them.",
+                reto: "Level 3 · Three scrolls, three avenues. Visit the square."
             },
             {
-                titulo: "Neighbourhood connected!",
-                idea: "A square links several streets. That makes it a good meeting point.",
-                explorar: "Show the connecting streets",
-                reto: "Optional challenge · Which metro entrance is closer to the fountain?"
+                titulo: "Which square was meant to be the new centre?",
+                pistas: ["First clue · Diagonal", "Second clue · Meridiana", "Third clue · Gran Via"],
+                explorar: "Connect the avenues",
+                idea: "Glòries! Cerdà pictured Barcelona’s new centre where Diagonal, Meridiana and Gran Via meet.",
+                reto: "Map complete · You discovered three of Cerdà’s ideas."
             },
         ],
         titulo: "Trace Cerdà’s route",
