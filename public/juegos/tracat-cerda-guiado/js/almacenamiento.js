@@ -12,12 +12,14 @@ function leerDato(clave, esJson = false) {
     }
 }
 
+// Mantiene el juego abierto aunque el navegador no permita guardar.
 export function leerPartida() {
     const progreso = leerDato(claveProgreso, true) ?? {};
+    const camino = progreso.camino ?? progreso.cami;
     return {
         numero: progreso.numero,
-        desbloqueado: progreso.desbloqueado,
-        camino: Array.isArray(progreso.camino) ? progreso.camino : []
+        desbloqueado: progreso.desbloqueado ?? progreso.desbloquejat,
+        camino: Array.isArray(camino) ? camino : []
     };
 }
 
@@ -30,13 +32,14 @@ function guardarDato(clave, valor) {
     }
 }
 
+// Mantiene el juego abierto aunque el navegador no permita guardar.
 export function guardarProgreso({ numero, desbloqueado, camino }) {
     guardarDato(claveProgreso, JSON.stringify({ numero, desbloqueado, camino }));
 }
 
 export function leerIdioma() {
     const codigo = leerDato(claveIdioma);
-    return codigo === "es" || codigo === "en" ? codigo : "ca";
+    return codigo === "ca" || codigo === "en" ? codigo : "es";
 }
 
 export function guardarIdioma(codigo) {

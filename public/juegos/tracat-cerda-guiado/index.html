@@ -5,88 +5,87 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title data-texto="titulo">Traça el camí de Cerdà</title>
-    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/web.css">
     <link rel="stylesheet" href="css/juego.css">
 </head>
 
-<body>
-    <a class="saltar" id="saltar" href="#tablero" data-texto="saltar">Ves al tauler</a>
-    <main class="contenedor">
-        <header class="cabecera">
-            <h1 data-texto="titulo">Traça el camí de Cerdà</h1>
-            <div class="idiomas">
+<body class="juego-trazado">
+    <a class="saltar" href="#contenido" data-texto="saltar">Ves al contingut</a>
+    <header class="cabecera">
+        <div class="contenedor cabecera-interior">
+            <span class="marca" data-texto="marca">Cerdà ha perdut el plànol</span>
+            <div class="campo-en-linea">
                 <label for="idioma" data-texto="idioma">Idioma</label>
-                <select id="idioma">
+                <select id="idioma" class="selector">
                     <option value="ca" lang="ca">Català</option>
                     <option value="es" lang="es">Castellano</option>
                     <option value="en" lang="en">English</option>
                 </select>
             </div>
+        </div>
+    </header>
+
+    <main id="contenido" class="contenedor contenido">
+        <header class="presentacion">
+            <h1 class="titulo-pagina" data-texto="titulo">Traça el camí de Cerdà</h1>
+            <div id="niveles" class="niveles" role="group" hidden>
+                <button type="button" class="boton boton-pequeno" data-nivel="0">1</button>
+                <button type="button" class="boton boton-pequeno" data-nivel="1" disabled>2</button>
+                <button type="button" class="boton boton-pequeno" data-nivel="2" disabled>3</button>
+            </div>
         </header>
 
-        <div id="niveles" class="niveles" role="group" aria-label="Nivells">
-            <button type="button" data-nivel="0" aria-current="step">Nivell 1</button>
-            <button type="button" data-nivel="1" disabled>Nivell 2</button>
-            <button type="button" data-nivel="2" disabled>Nivell 3</button>
-        </div>
+        <section id="bloqueo" hidden></section>
 
-        <div class="distribucion">
-            <section class="panel mision" aria-labelledby="titulo-mision">
-                <div class="guia">
-                    <h2 id="titulo-mision" data-texto="mision">La teva missió</h2>
-                    <p id="objetivo"></p>
-                    <div class="contadores">
-                        <p id="pergaminos"></p>
-                        <p id="pasos"></p>
-                        <p id="plaza"></p>
-                    </div>
-                    <p id="instruccion" class="instruccion" aria-live="polite" aria-atomic="true"></p>
-                    <div class="acciones ayuda">
-                        <button type="button" id="ayuda" aria-expanded="false" aria-controls="como-jugar"
-                            data-texto="comoJugar">Com es juga</button>
-                        <button type="button" id="pista" class="principal" data-texto="verPista">Mostra una pista</button>
-                    </div>
-                    <div id="como-jugar" class="como-jugar" hidden>
-                        <div class="demostracion" aria-hidden="true">
-                            <span class="ejemplo-cuadricula"><span>●</span><span>→</span></span>
-                        </div>
-                        <p data-texto="continuar">Toca una casella del costat.</p>
-                        <p data-texto="controles">Amb el teclat, prem Retorn a INICI i mou-te amb les fletxes.</p>
-                        <ul class="leyenda">
-                            <li><span data-icono="origen"></span></li>
-                            <li><span data-icono="destino"></span></li>
-                            <li><span data-icono="calle"></span></li>
-                            <li><span data-icono="verde"></span></li>
-                            <li><span data-icono="residencial"></span></li>
-                            <li><span data-icono="equipamiento"></span></li>
-                            <li><span data-icono="pergamino"></span></li>
-                            <li id="leyenda-plaza" hidden><span data-icono="plaza"></span></li>
+        <div id="juego" hidden>
+            <div class="distribucion">
+                <section class="cabecera-mapa" aria-labelledby="mision">
+                    <div class="guia">
+                        <h2 id="mision"></h2>
+                        <ul id="objetivo">
+                            <li data-texto="guiaInicio">Arrossega pels carrers des d’Inici o del punt blau.</li>
+                            <li id="tarea-pergaminos"></li>
+                            <li id="tarea-plaza" hidden data-texto="guiaPlaza">Passa obligatòriament per la casella marcada Plaça.</li>
+                            <li id="tarea-meta"></li>
                         </ul>
                     </div>
-                    <p id="aviso" class="aviso" role="status" aria-atomic="true"></p>
-                </div>
-            </section>
+                    <div class="contadores">
+                        <p id="pasos">0</p>
+                        <p id="pergaminos">0</p>
+                        <p id="plaza-estado" hidden></p>
+                    </div>
+                    <p id="controles" data-texto="controles">També pots tocar caselles o fer servir les fletxes.</p>
+                </section>
 
-            <section class="panel mapa" aria-labelledby="titulo-mapa">
-                <h2 id="titulo-mapa" class="solo-lector" data-texto="mapa">Tauler</h2>
-                <div id="tablero" role="group" aria-labelledby="titulo-mapa" aria-describedby="instruccion" tabindex="-1">
-                </div>
-                <div class="acciones">
-                    <button type="button" id="siguiente" class="principal" hidden></button>
-                    <button type="button" id="deshacer" data-texto="deshacer" disabled>Desfés</button>
-                    <button type="button" id="reiniciar" data-texto="reiniciar" disabled>Reinicia</button>
-                </div>
-            </section>
+                <div id="tablero" role="group" aria-labelledby="mision" aria-describedby="objetivo controles"></div>
 
-            <div class="panel detalle">
-                <ul id="tareas" class="tareas">
-                    <li id="tarea-pergaminos"></li>
-                    <li id="tarea-plaza" hidden></li>
-                    <li id="tarea-meta"></li>
-                </ul>
-                <details>
-                    <summary data-texto="porQue">El plànol de Cerdà</summary>
-                    <p id="explicacion"></p>
+                <div class="panel-acciones">
+                    <p id="aviso" role="status" data-estado="informacion"></p>
+                    <div class="acciones">
+                        <button type="button" id="siguiente" class="boton boton-principal" data-texto="siguiente"
+                            hidden>Nivell següent</button>
+                        <button type="button" id="linea-tiempo" class="boton boton-principal" data-texto="lineaTiempo" hidden>Torna al nivell 1</button>
+                        <button type="button" id="deshacer" class="boton" data-texto="deshacer">Desfés</button>
+                        <button type="button" id="reiniciar" class="boton" data-texto="reiniciar">Reinicia</button>
+                    </div>
+                </div>
+
+                <details id="ayuda" class="cuaderno">
+                    <summary data-texto="leyenda">Llegenda</summary>
+                    <ul class="leyenda lista-limpia">
+                        <li><span data-icono="calle">Carrer</span></li>
+                        <li><span data-icono="origen">Boca de metro d’origen</span></li>
+                        <li><span data-icono="destino">Boca de metro de destí</span></li>
+                        <li><span data-icono="verde">Zona verda</span></li>
+                        <li id="leyenda-plaza" hidden><span data-icono="plaza">Plaça</span></li>
+                        <li><span data-icono="residencial">Illa residencial</span></li>
+                        <li><span data-icono="equipamiento">Equipament</span></li>
+                        <li><span data-icono="pergamino">Pergamí</span></li>
+                    </ul>
+                    <details class="nota">
+                        <summary data-texto="porQue">Per què?</summary>
+                        <p id="explicacion"></p>
+                    </details>
                 </details>
             </div>
         </div>

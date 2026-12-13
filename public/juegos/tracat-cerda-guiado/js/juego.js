@@ -1,251 +1,375 @@
-import { flechas, niveles, prepararMapa, rutas, textos } from "./datos.js";
-import { guardarIdioma, guardarProgreso, leerIdioma, leerPartida } from "./almacenamiento.js";
-import { crearTablero, obtenerElementos, pintarTablero, pintarTextos, prepararLeyenda } from "./interfaz.js";
+import { flechas, niveles, prepararMapa, textos, tiposTransitables } from "./datos.js";
 
-const elementos = obtenerElementos();
-const { tablero, casillas, idioma, deshacer, reiniciar, siguiente, botonesNivel } = elementos;
-const guardado = leerPartida();
-const partida = {
-    numero: 0,
-    desbloqueado: niveles[guardado.desbloqueado] && Number.isInteger(guardado.desbloqueado)
-        ? guardado.desbloqueado : 0,
-    camino: [],
-    aviso: null,
-    pista: null
-};
+import {
+    guardarIdioma,
+    guardarProgreso,
+    leerIdioma,
+    leerPartida
+} from "./almacenamiento.js";
 
-idioma.value = leerIdioma();
-let diccionario = textos[idioma.value];
-let mapa;
+import {
+    crearTablero,
+    obtenerElementos,
+    pintarAviso,
+    pintarTablero,
+    pintarTextos,
+    prepararLeyenda
+} from "./interfaz.js";
 
-function ultimaCasilla() {
-    return partida.camino[partida.camino.length - 1] ?? mapa.origen;
-}
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+        const elementos = obtenerElementos();
+        const { juego, tablero, casillas, idioma, deshacer, siguiente, botonesNivel } = elementos;
 
-function distancia(posicion, otra) {
-    const filas = Math.abs(Math.floor(posicion / mapa.tamano) - Math.floor(otra / mapa.tamano));
-    const columnas = Math.abs((posicion % mapa.tamano) - (otra % mapa.tamano));
-    return filas + columnas;
-}
+        const partida = {
+            numero: 0,
+            desbloqueado: 0,
+            camino: []
+        };
+        let mapa;
+        idioma.value = leerIdioma();
+        let diccionario = textos[idioma.value];
+        let puntero = null;
+        let ultimaPosicionPuntero = -1;
 
-function contarPergaminos() {
-    return partida.camino.filter(posicion => mapa.tipos[posicion] === "pergamino").length;
-}
+        juego.hidden = false;
+        elementos.niveles.hidden = false;
+        document.documentElement.lang = idioma.value;
 
-function errorDePaso(posicion) {
-    const { camino } = partida;
-    if (!Number.isInteger(posicion) || posicion < 0 || posicion >= mapa.tipos.length) {
-        return "fuera";
-    }
-    if (!camino.length) {
-        return posicion === mapa.origen ? null : "inicio";
-    }
-    if (distancia(posicion, ultimaCasilla()) !== 1) {
-        return "lado";
-    }
-    const tipo = mapa.tipos[posicion];
-    if (tipo === "verde") {
-        return "protegida";
-    }
-    if (tipo === "residencial" || tipo === "equipamiento") {
-        return "parcela";
-    }
-    if (camino.includes(posicion)) {
-        return "repetida";
-    }
-    if (posicion === mapa.destino) {
-        if (contarPergaminos() < mapa.totalPergaminos) {
-            return "quedan";
+        idioma.addEventListener("change", () => {
+            diccionario = textos[idioma.value];
+            document.documentElement.lang = idioma.value;
+            guardarIdioma(idioma.value);
+            pintarTextos(elementos, partida, diccionario);
+            actualizarTablero();
+        });
+
+        prepararLeyenda();
+        elementos.ayuda.open = window.matchMedia("(min-width: 630px) and (min-height: 560px)").matches;
+
+        function ultimaCasilla() {
+            const camino = partida.camino;
+            return camino[camino.length - 1] ?? mapa.origen;
         }
-        if (mapa.plaza >= 0 && !camino.includes(mapa.plaza)) {
-            return "faltaPlaza";
+
+        // Cada paso cambia la fila o la columna en una unidad
+        function distancia(posicion, otra) {
+            const filas = Math.abs(
+                Math.floor(posicion / mapa.tamano) - Math.floor(otra / mapa.tamano)
+            );
+            const columnas = Math.abs((posicion % mapa.tamano) - (otra % mapa.tamano));
+            return filas + columnas;
         }
-    }
-    if (mapa.limite && camino.length + distancia(posicion, mapa.destino) > mapa.limite) {
-        return "rodeo";
-    }
-    return null;
-}
 
-function actualizarTablero() {
-    pintarTablero({ elementos, mapa, partida, diccionario, recogidos: contarPergaminos() });
-}
-
-function guardarCambio() {
-    actualizarTablero();
-    guardarProgreso(partida);
-}
-
-function cargarNivel(numero, caminoGuardado = []) {
-    partida.numero = numero;
-    partida.camino = [];
-    partida.aviso = null;
-    partida.pista = null;
-    mapa = prepararMapa(niveles[numero]);
-
-    // Si cambia un mapa, solo se recupera el tramo que sigue siendo válido.
-    for (const posicion of caminoGuardado) {
-        if (errorDePaso(posicion)) {
-            break;
+        function errorDePaso(posicion) {
+            const camino = partida.camino;
+            if (!Number.isInteger(posicion) || posicion < 0 || posicion >= mapa.tipos.length) {
+                return "fuera";
+            }
+            if (camino.length === 0) {
+                return posicion === mapa.origen ? null : "inicio";
+            }
+            if (distancia(posicion, ultimaCasilla()) !== 1) {
+                return "lado";
+            }
+            if (mapa.pasoCerrado(ultimaCasilla(), posicion)) {
+                return "parcela";
+            }
+            const tipo = mapa.tipos[posicion];
+            if (!tiposTransitables.includes(tipo)) {
+                return tipo === "verde" ? "protegida" : "parcela";
+            }
+            if (camino.includes(posicion)) {
+                return "repetida";
+            }
+            const limite = mapa.limite;
+            if (posicion === mapa.destino) {
+                if (mapa.plaza !== -1 && !camino.includes(mapa.plaza)) {
+                    return "faltaPlaza";
+                }
+                if (contarPergaminos() < mapa.totalPergaminos) {
+                    return "faltanPergaminos";
+                }
+            }
+            if (limite && camino.length + distancia(posicion, mapa.destino) > limite) {
+                return "rodeo";
+            }
+            return null;
         }
-        partida.camino.push(posicion);
-        if (posicion === mapa.destino) {
-            desbloquearSiguiente();
-            break;
+
+        // Los pergaminos cuentan mientras su casilla forma parte del camino.
+        function contarPergaminos() {
+            let recogidos = 0;
+            for (const posicion of partida.camino) {
+                if (mapa.tipos[posicion] === "pergamino") {
+                    recogidos++;
+                }
+            }
+            return recogidos;
         }
-    }
 
-    crearTablero(elementos, mapa);
-    pintarTextos(elementos, partida, diccionario);
-    guardarCambio();
-}
-
-function desbloquearSiguiente() {
-    const siguienteNivel = Math.min(partida.numero + 1, niveles.length - 1);
-    partida.desbloqueado = Math.max(partida.desbloqueado, siguienteNivel);
-}
-
-function enfocarActual() {
-    casillas[ultimaCasilla()].focus({ preventScroll: true });
-}
-
-function abrirNivel(numero) {
-    cargarNivel(numero);
-    casillas[mapa.origen].focus();
-}
-
-function intentarPaso(posicion) {
-    if (ultimaCasilla() === mapa.destino) {
-        return;
-    }
-    if (partida.camino.length && posicion === ultimaCasilla()) {
-        return;
-    }
-
-    const error = errorDePaso(posicion);
-    if (error) {
-        partida.pista = null;
-        partida.aviso = { mensaje: error, estado: "error" };
-        actualizarTablero();
-        return;
-    }
-
-    partida.pista = null;
-    partida.aviso = null;
-    partida.camino.push(posicion);
-    if (posicion === mapa.destino) {
-        desbloquearSiguiente();
-    } else if (posicion === mapa.plaza) {
-        partida.aviso = { mensaje: "plazaNueva", estado: "correcto" };
-    } else if (mapa.tipos[posicion] === "pergamino") {
-        partida.aviso = { mensaje: "pergaminoNuevo", estado: "correcto" };
-    }
-    guardarCambio();
-}
-
-// Una pista siempre parte del camino actual. Un prefijo más corto indica cuántos pasos deshacer.
-function calcularPista() {
-    const { camino, numero } = partida;
-    if (!camino.length) {
-        return { posicion: mapa.origen };
-    }
-
-    let prefijoMasLargo = 0;
-    for (const ruta of rutas[numero]) {
-        let longitud = 0;
-        while (longitud < camino.length && camino[longitud] === ruta[longitud]) {
-            longitud++;
+        function mostrarAviso(mensaje, estado = "informacion") {
+            partida.mensaje = mensaje;
+            partida.estado = estado;
+            pintarAviso(elementos.aviso, partida, diccionario);
         }
-        if (longitud === camino.length) {
-            const posicion = ruta[longitud];
-            const direcciones = [-mapa.tamano, mapa.tamano, -1, 1];
-            return { posicion, direccion: direcciones.indexOf(posicion - ultimaCasilla()) };
+
+        function actualizarTablero() {
+            const recogidos = contarPergaminos();
+            const sugerencias = [];
+            if (partida.numero === 0 && partida.camino.length === 1) {
+                for (const posicion of mapa.tipos.keys()) {
+                    if (errorDePaso(posicion) === null) {
+                        sugerencias.push(posicion);
+                    }
+                }
+            }
+            pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias });
         }
-        prefijoMasLargo = Math.max(prefijoMasLargo, longitud);
-    }
-    return { pasos: camino.length - prefijoMasLargo };
-}
 
-document.getElementById("saltar").addEventListener("click", evento => {
-    evento.preventDefault();
-    casillas[ultimaCasilla()].focus();
-});
-
-tablero.addEventListener("click", evento => {
-    const casilla = evento.target.closest(".casilla");
-    if (casilla?.parentElement === tablero) {
-        intentarPaso(Number(casilla.dataset.posicion));
-        enfocarActual();
-    }
-});
-
-tablero.addEventListener("keydown", evento => {
-    const direccion = flechas[evento.key];
-    if (!direccion || evento.altKey || evento.ctrlKey || evento.metaKey) {
-        return;
-    }
-    evento.preventDefault();
-    if (evento.repeat || !partida.camino.length) {
-        return;
-    }
-
-    const ultima = ultimaCasilla();
-    const tamano = mapa.tamano;
-    const fila = Math.floor(ultima / tamano) + direccion.fila;
-    const columna = (ultima % tamano) + direccion.columna;
-    const dentro = fila >= 0 && fila < tamano && columna >= 0 && columna < tamano;
-    intentarPaso(dentro ? fila * tamano + columna : -1);
-    enfocarActual();
-});
-
-idioma.addEventListener("change", () => {
-    diccionario = textos[idioma.value];
-    guardarIdioma(idioma.value);
-    pintarTextos(elementos, partida, diccionario);
-    actualizarTablero();
-});
-
-elementos.ayuda.addEventListener("click", () => {
-    elementos["como-jugar"].hidden = !elementos["como-jugar"].hidden;
-    elementos.ayuda.setAttribute("aria-expanded", String(!elementos["como-jugar"].hidden));
-});
-
-elementos.pista.addEventListener("click", () => {
-    partida.pista = calcularPista();
-    partida.aviso = null;
-    actualizarTablero();
-});
-
-deshacer.addEventListener("click", () => {
-    partida.camino.pop();
-    partida.pista = null;
-    partida.aviso = { mensaje: "deshecho", estado: "informacion" };
-    guardarCambio();
-    if (deshacer.disabled) {
-        enfocarActual();
-    }
-});
-
-reiniciar.addEventListener("click", () => {
-    if (window.confirm(diccionario.confirmar)) {
-        abrirNivel(partida.numero);
-    }
-});
-
-for (const boton of botonesNivel) {
-    boton.addEventListener("click", () => {
-        const numero = Number(boton.dataset.nivel);
-        if (numero !== partida.numero) {
-            abrirNivel(numero);
+        function guardarCambio() {
+            actualizarTablero();
+            guardarProgreso(partida);
         }
-    });
-}
 
-siguiente.addEventListener("click", () => {
-    abrirNivel((partida.numero + 1) % niveles.length);
-});
+        function completarNivel() {
+            if (partida.numero < niveles.length - 1 && partida.numero === partida.desbloqueado) {
+                partida.desbloqueado++;
+            }
+            mostrarAviso("victoria", "correcto");
+        }
 
-prepararLeyenda();
-const nivelGuardadoValido = Number.isInteger(guardado.numero) && niveles[guardado.numero]
-    && guardado.numero <= partida.desbloqueado;
-cargarNivel(nivelGuardadoValido ? guardado.numero : 0, nivelGuardadoValido ? guardado.camino : []);
+        function cargarNivel(id, caminoGuardado) {
+            partida.numero = id;
+            partida.camino = [];
+            partida.mensaje = "inicio";
+            partida.estado = "informacion";
+            soltarPuntero();
+            mapa = prepararMapa(niveles[id]);
+            crearTablero(elementos, mapa);
+
+            // Recuperem només els passos que encara són vàlids al mapa actual.
+            for (const posicion of caminoGuardado ?? []) {
+                if (errorDePaso(posicion) !== null) {
+                    break;
+                }
+                partida.camino.push(posicion);
+                if (posicion === mapa.destino) {
+                    completarNivel();
+                    break;
+                }
+            }
+            if (ultimaCasilla() !== mapa.destino && partida.camino.length) {
+                partida.mensaje = "continuar";
+            }
+
+            pintarTextos(elementos, partida, diccionario);
+            actualizarTablero();
+            if (caminoGuardado === undefined) {
+                guardarProgreso(partida);
+                casillas[mapa.origen].focus();
+            }
+        }
+
+        function quitarPaso() {
+            partida.camino.pop();
+            mostrarAviso("deshecho");
+            guardarCambio();
+        }
+
+        // El ratón, el dedo y el teclado usan la misma función para cambiar el camino.
+        function intentarPaso(posicion) {
+            if (ultimaCasilla() === mapa.destino) {
+                return false;
+            }
+            const camino = partida.camino;
+            if (camino.length && posicion === ultimaCasilla()) {
+                return true;
+            }
+            if (camino.length > 1 && posicion === camino[camino.length - 2]) {
+                quitarPaso();
+                return true;
+            }
+
+            const error = errorDePaso(posicion);
+            if (error !== null) {
+                mostrarAviso(error, "error");
+                return false;
+            }
+
+            camino.push(posicion);
+            if (posicion === mapa.destino) {
+                completarNivel();
+            } else if (posicion === mapa.plaza) {
+                mostrarAviso("continuaPlaza", "correcto");
+            } else if (mapa.tipos[posicion] === "pergamino") {
+                mostrarAviso("notaPergamino", "correcto");
+            } else {
+                mostrarAviso("continuar");
+            }
+
+            guardarCambio();
+            return true;
+        }
+
+        tablero.addEventListener("pointerdown", evento => {
+            if (puntero !== null || !evento.isPrimary || evento.button !== 0) {
+                return;
+            }
+            const casilla = evento.target.closest(".casilla");
+            if (casilla?.parentElement !== evento.currentTarget) {
+                return;
+            }
+
+            evento.preventDefault();
+            const posicion = Number(casilla.dataset.posicion);
+            if (intentarPaso(posicion) && ultimaCasilla() !== mapa.destino) {
+                puntero = evento.pointerId;
+                ultimaPosicionPuntero = posicion;
+                tablero.setPointerCapture(puntero);
+            }
+        });
+
+        function seguirPuntero(evento) {
+            if (evento.pointerId !== puntero) {
+                return;
+            }
+
+            // Con el puntero capturado, buscamos la casilla bajo el ratón o el dedo.
+            const casilla = document
+                .elementFromPoint(evento.clientX, evento.clientY)
+                ?.closest(".casilla");
+            const posicion = casilla?.parentElement === tablero ? Number(casilla.dataset.posicion) : -1;
+            const anterior = ultimaPosicionPuntero;
+            if (posicion === anterior) {
+                return;
+            }
+            ultimaPosicionPuntero = posicion;
+
+            const ultima = ultimaCasilla();
+            if (posicion < 0 || anterior !== ultima) {
+                intentarPaso(posicion);
+                return;
+            }
+
+            const tamano = mapa.tamano;
+            const mismaFila = Math.floor(posicion / tamano) === Math.floor(ultima / tamano);
+            const mismaColumna = posicion % tamano === ultima % tamano;
+            if (!mismaFila && !mismaColumna) {
+                intentarPaso(posicion);
+                return;
+            }
+
+            // Un deslizamiento rápido puede cruzar varias casillas entre dos eventos.
+            const salto = Math.sign(posicion - ultima) * (mismaFila ? 1 : tamano);
+            for (let paso = ultima; paso !== posicion;) {
+                paso += salto;
+                if (!intentarPaso(paso) || paso === mapa.destino) {
+                    return;
+                }
+            }
+        }
+
+        function soltarPuntero() {
+            const id = puntero;
+            puntero = null;
+            if (id !== null && tablero.hasPointerCapture(id)) {
+                tablero.releasePointerCapture(id);
+            }
+        }
+
+        tablero.addEventListener("pointermove", seguirPuntero);
+        tablero.addEventListener("pointerup", evento => {
+            if (evento.pointerId === puntero) {
+                seguirPuntero(evento);
+                soltarPuntero();
+            }
+        });
+        function cancelarGesto(evento) {
+            if (evento.pointerId === puntero) {
+                soltarPuntero();
+            }
+        }
+        tablero.addEventListener("pointercancel", cancelarGesto);
+        tablero.addEventListener("lostpointercapture", evento => {
+            if (evento.target === tablero) {
+                cancelarGesto(evento);
+            }
+        });
+        window.addEventListener("blur", soltarPuntero);
+
+        tablero.addEventListener("contextmenu", evento => {
+            if (puntero !== null) {
+                evento.preventDefault();
+            }
+        });
+
+        tablero.addEventListener("click", evento => {
+            const casilla = evento.target.closest(".casilla");
+            // La pulsación con el puntero ya se ha gestionado. Este clic activa el botón desde el teclado.
+            if (evento.detail === 0 && casilla?.parentElement === evento.currentTarget) {
+                intentarPaso(Number(casilla.dataset.posicion));
+                casillas[ultimaCasilla()].focus();
+            }
+        });
+
+        tablero.addEventListener("keydown", evento => {
+            const direccion = flechas[evento.key];
+            if (!direccion) {
+                return;
+            }
+            const ultima = ultimaCasilla();
+            const tamano = mapa.tamano;
+            const fila = Math.floor(ultima / tamano) + direccion.fila;
+            const columna = (ultima % tamano) + direccion.columna;
+            let posicion = -1;
+            if (fila >= 0 && fila < tamano && columna >= 0 && columna < tamano) {
+                posicion = fila * tamano + columna;
+            }
+
+            evento.preventDefault();
+            if (partida.camino.length === 0) {
+                intentarPaso(mapa.origen);
+            }
+            if (intentarPaso(posicion)) {
+                casillas[ultimaCasilla()].focus();
+            }
+        });
+
+        function cambiarNivel(evento) {
+            const id = Number(evento.currentTarget.dataset.nivel);
+            if (id !== partida.numero) {
+                cargarNivel(id);
+            }
+        }
+
+        for (const boton of botonesNivel) {
+            boton.addEventListener("click", cambiarNivel);
+        }
+        elementos.reiniciar.addEventListener("click", () => cargarNivel(partida.numero));
+        elementos.lineaTiempo.addEventListener("click", () => cargarNivel(0));
+        siguiente.addEventListener("click", () => cargarNivel(partida.numero + 1));
+        deshacer.addEventListener("click", () => {
+            quitarPaso();
+            if (deshacer.disabled) {
+                casillas[ultimaCasilla()].focus();
+            }
+        });
+
+        const guardado = leerPartida();
+        if (Number.isInteger(guardado.desbloqueado) && niveles[guardado.desbloqueado]) {
+            partida.desbloqueado = guardado.desbloqueado;
+        }
+        const nivelGuardadoValido =
+            Number.isInteger(guardado.numero) &&
+            niveles[guardado.numero] &&
+            guardado.numero <= partida.desbloqueado;
+        if (nivelGuardadoValido) {
+            partida.numero = guardado.numero;
+        }
+        const caminoGuardado = nivelGuardadoValido ? guardado.camino : [];
+        cargarNivel(partida.numero, caminoGuardado);
+    },
+    { once: true }
+);

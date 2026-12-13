@@ -1,15 +1,34 @@
-import { niveles } from "./datos.js";
+import { imagenes, niveles, tiposTransitables } from "./datos.js";
+
+const rotulos = { origen: "rotuloOrigen", destino: "rotuloDestino", plaza: "plaza" };
 
 export function obtenerElementos() {
     const elementos = {
         botonesNivel: document.querySelectorAll("[data-nivel]"),
         etiquetas: document.querySelectorAll("[data-texto], [data-icono]"),
-        casillas: []
+        casillas: [],
+        lineaTiempo: document.getElementById("linea-tiempo"),
+        leyendaPlaza: document.getElementById("leyenda-plaza")
     };
     const ids = [
-        "tablero", "idioma", "aviso", "pasos", "pergaminos", "plaza", "reiniciar", "deshacer",
-        "siguiente", "niveles", "objetivo", "explicacion", "instruccion", "ayuda", "pista",
-        "como-jugar", "leyenda-plaza", "tarea-pergaminos", "tarea-plaza", "tarea-meta"
+        "juego",
+        "bloqueo",
+        "tablero",
+        "idioma",
+        "aviso",
+        "pasos",
+        "pergaminos",
+        "reiniciar",
+        "deshacer",
+        "siguiente",
+        "niveles",
+        "ayuda",
+        "mision",
+        "tarea-pergaminos",
+        "tarea-plaza",
+        "tarea-meta",
+        "plaza-estado",
+        "explicacion"
     ];
     for (const id of ids) {
         elementos[id] = document.getElementById(id);
@@ -18,180 +37,162 @@ export function obtenerElementos() {
 }
 
 function crearIcono(tipo) {
-    const icono = document.createElement("span");
-    icono.className = `icono ${tipo}`;
-    icono.setAttribute("aria-hidden", "true");
-    if (tipo === "origen" || tipo === "destino") {
-        icono.textContent = "M";
+    const ruta = imagenes[tipo];
+    if (ruta) {
+        const imagen = document.createElement("img");
+        imagen.src = ruta;
+        imagen.alt = "";
+        imagen.draggable = false;
+        return imagen;
     }
-    return icono;
+    const forma = document.createElement("span");
+    forma.classList.add(tipo);
+    forma.setAttribute("aria-hidden", "true");
+    return forma;
 }
 
 export function prepararLeyenda() {
     for (const etiqueta of document.querySelectorAll("[data-icono]")) {
-        etiqueta.before(crearIcono(etiqueta.dataset.icono));
+        const tipo = etiqueta.dataset.icono;
+        const icono = crearIcono(tipo);
+        icono.classList.add("simbolo", tipo);
+        etiqueta.parentElement.insertBefore(icono, etiqueta);
     }
 }
 
-export function crearTablero({ tablero, casillas }, mapa) {
+export function crearTablero(elementos, mapa) {
+    const { tablero, casillas } = elementos;
     tablero.replaceChildren();
     casillas.length = 0;
-    tablero.style.setProperty("--columnas", mapa.tamano);
+    const { tamano, tipos, escena } = mapa;
+    tablero.dataset.tamano = String(tamano);
+    tablero.style.backgroundImage = `url("${escena}")`;
 
-    for (const tipo of mapa.tipos) {
+    for (const [posicion, tipo] of tipos.entries()) {
         const casilla = document.createElement("button");
         casilla.type = "button";
-        casilla.className = "casilla";
-        casilla.dataset.posicion = casillas.length;
+        casilla.classList.add("casilla");
+        casilla.dataset.posicion = String(posicion);
         casilla.dataset.tipo = tipo;
 
-        if (tipo !== "calle") {
-            const contenido = document.createElement("span");
-            contenido.className = "contenido-casilla";
-            contenido.setAttribute("aria-hidden", "true");
-            contenido.append(crearIcono(tipo));
-
-            if (["origen", "destino", "plaza"].includes(tipo)) {
-                const nombre = document.createElement("span");
-                nombre.className = "nombre-casilla";
-                contenido.append(nombre);
-            }
-            casilla.append(contenido);
+        if (tiposTransitables.includes(tipo)) {
+            casilla.classList.add("transitable");
+            // Ejes medidos en los fondos de 1254 px, relativos a cada casilla.
+            const columna = posicion % tamano;
+            const fila = Math.floor(posicion / tamano);
+            const x = mapa.ejes.x[columna] * tamano / 1254 - columna;
+            const y = mapa.ejes.y[fila] * tamano / 1254 - fila;
+            casilla.style.setProperty("--x", x);
+            casilla.style.setProperty("--y", y);
         }
-        tablero.append(casilla);
+        if (tipo === "pergamino") {
+            casilla.appendChild(crearIcono(tipo));
+        }
+        if (rotulos[tipo]) {
+            const rotulo = document.createElement("span");
+            rotulo.classList.add("rotulo");
+            rotulo.setAttribute("aria-hidden", "true");
+            casilla.appendChild(rotulo);
+        }
+        tablero.appendChild(casilla);
         casillas.push(casilla);
     }
 }
 
-function pintarTarea(elemento, tarea, completada, diccionario) {
-    elemento.classList.toggle("hecha", completada);
-    const estado = document.createElement("span");
-    estado.className = "solo-lector";
-    estado.textContent = completada ? diccionario.hecho : diccionario.pendientes;
-    elemento.replaceChildren(`${tarea} `, estado);
-}
-
-function pintarAviso({ aviso }, { aviso: estado, pista }, diccionario, faltan) {
-    let texto = "";
-    let estilo = "";
-    if (estado) {
-        texto = estado.mensaje === "quedan" ? diccionario.quedan(faltan) : diccionario[estado.mensaje];
-        estilo = estado.estado;
-    } else if (pista) {
-        if (pista.pasos) {
-            texto = diccionario.retroceder(pista.pasos);
-        } else {
-            texto = diccionario.direcciones[pista.direccion] ?? diccionario.pistaInicio;
-        }
-        estilo = "pista";
-    }
-    if (aviso.textContent !== texto) {
-        aviso.textContent = texto;
-    }
-    aviso.dataset.estado = estilo;
-}
-
-export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos }) {
-    const { camino, numero, desbloqueado, pista } = partida;
+export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias }) {
+    const { camino, numero, desbloqueado } = partida;
     const { casillas } = elementos;
     const { tamano, limite } = mapa;
     const posicionActiva = camino[camino.length - 1] ?? mapa.origen;
     const superado = posicionActiva === mapa.destino;
-    const plazaVisitada = camino.includes(mapa.plaza);
-    const direcciones = { [-tamano]: "norte", [tamano]: "sur", [-1]: "oeste", 1: "este" };
-    const flechasPista = ["↑", "↓", "←", "→"];
-
+    const direcciones = { "-1": "oeste", 1: "este" };
+    direcciones[-tamano] = "norte";
+    direcciones[tamano] = "sur";
     for (let posicion = 0; posicion < casillas.length; posicion++) {
         const casilla = casillas[posicion];
         const indice = camino.indexOf(posicion);
         const trazada = indice !== -1;
-        const sugerida = pista?.posicion === posicion;
         casilla.classList.remove("norte", "sur", "este", "oeste");
         casilla.classList.toggle("trazada", trazada);
-        casilla.classList.toggle("actual", trazada && posicion === posicionActiva);
-        casilla.classList.toggle("por-empezar", !camino.length && posicion === mapa.origen);
-        casilla.classList.toggle("sugerida", sugerida);
-        casilla.dataset.flecha = sugerida ? (flechasPista[pista.direccion] ?? "") : "";
+        casilla.classList.toggle("activa", posicion === posicionActiva);
+        casilla.classList.toggle("sugerida", sugerencias.includes(posicion));
         casilla.tabIndex = posicion === posicionActiva ? 0 : -1;
 
         const fila = Math.floor(posicion / tamano) + 1;
         const columna = (posicion % tamano) + 1;
         const tipo = casilla.dataset.tipo;
-        const detalles = [diccionario[tipo]];
+        if (rotulos[tipo]) {
+            casilla.lastElementChild.textContent = diccionario[rotulos[tipo]];
+        }
+        let nombre = `${diccionario.fila} ${fila}, ${diccionario.columna} ${columna} · ${diccionario[tipo]}`;
         if (trazada) {
+            // La diferència de posicions indica cap on va cada tram.
             for (const vecina of [camino[indice - 1], camino[indice + 1]]) {
                 if (vecina !== undefined) {
                     casilla.classList.add(direcciones[vecina - posicion]);
                 }
             }
-            detalles.push(tipo === "pergamino" ? diccionario.pergaminoRecogido : diccionario.tramoTrazado);
+            const detalle =
+                tipo === "pergamino" ? diccionario.pergaminoRecogido : diccionario.tramoTrazado;
+            nombre += ` · ${detalle}`;
         }
-        if (trazada && posicion === posicionActiva) {
-            detalles.push(diccionario.posicionActual);
-        }
-        if (sugerida) {
-            detalles.push(diccionario.siguienteCasilla);
-        }
-        casilla.setAttribute("aria-label", `${diccionario.fila} ${fila}, ${diccionario.columna} ${columna}. ${detalles.join(". ")}`);
+        casilla.setAttribute("aria-label", nombre);
     }
 
-    const faltan = mapa.totalPergaminos - recogidos;
-    let instruccion;
-    if (!camino.length) {
-        instruccion = diccionario.inicio;
-    } else if (superado) {
-        instruccion = numero === niveles.length - 1
-            ? `${diccionario.victoria}. ${diccionario.final}`
-            : diccionario.victoria;
-    } else if (faltan) {
-        instruccion = diccionario.continuar;
-    } else {
-        instruccion = mapa.plaza >= 0 && !plazaVisitada
-            ? diccionario.irPlaza : diccionario.irMeta;
+    const pasos = camino.length > 0 ? camino.length - 1 : 0;
+    let textoPasos = `${diccionario.pasos}: ${pasos}`;
+    if (limite) {
+        textoPasos += ` / ${limite}`;
     }
-    if (elementos.instruccion.textContent !== instruccion) {
-        elementos.instruccion.textContent = instruccion;
+    elementos.pasos.textContent = textoPasos;
+    elementos.pergaminos.textContent = `${diccionario.pergaminos}: ${recogidos} / ${mapa.totalPergaminos}`;
+    const hayPlaza = mapa.plaza !== -1;
+    elementos["tarea-plaza"].hidden = !hayPlaza;
+    elementos["plaza-estado"].hidden = !hayPlaza;
+    if (hayPlaza) {
+        const visitada = camino.includes(mapa.plaza);
+        elementos["plaza-estado"].dataset.visitada = String(visitada);
+        elementos["plaza-estado"].textContent = visitada ? diccionario.plazaVisitada : diccionario.plazaPendiente;
     }
-    elementos.instruccion.dataset.completado = String(superado);
-    elementos.pasos.hidden = !limite;
-    elementos.pasos.textContent = limite ? `${diccionario.pasos} ${Math.max(0, camino.length - 1)}/${limite}` : "";
-    elementos.pergaminos.textContent = `${diccionario.pergaminos} ${recogidos}/${mapa.totalPergaminos}`;
-    elementos.plaza.hidden = mapa.plaza < 0;
-    elementos.plaza.textContent = plazaVisitada ? diccionario.plazaVisitada : diccionario.plazaPendiente;
-    pintarTarea(elementos["tarea-pergaminos"], diccionario.recoger(mapa.totalPergaminos), !faltan, diccionario);
-    pintarTarea(elementos["tarea-plaza"], diccionario.tareaPlaza, plazaVisitada, diccionario);
-    pintarTarea(elementos["tarea-meta"], limite ? diccionario.tareaMetaConLimite : diccionario.tareaMeta, superado, diccionario);
-
-    elementos["tarea-plaza"].hidden = mapa.plaza < 0;
-    elementos["leyenda-plaza"].hidden = mapa.plaza < 0;
     elementos.deshacer.disabled = camino.length < 2 || superado;
-    elementos.reiniciar.disabled = !camino.length;
-    elementos.pista.hidden = superado;
-    elementos.siguiente.hidden = !superado;
-    elementos.siguiente.textContent = numero === niveles.length - 1 ? diccionario.volver : diccionario.siguiente;
-    pintarAviso(elementos, partida, diccionario, faltan);
+    elementos.deshacer.hidden = superado;
+    const ultimoNivel = numero === niveles.length - 1;
+    elementos.siguiente.hidden = !superado || ultimoNivel;
+    elementos.lineaTiempo.hidden = !superado || !ultimoNivel;
+    elementos.leyendaPlaza.hidden = !hayPlaza;
 
     for (const boton of elementos.botonesNivel) {
         const id = Number(boton.dataset.nivel);
-        const estado = id === numero ? "activo" : id > desbloqueado ? "bloqueado" : "disponible";
-        boton.disabled = estado === "bloqueado";
-        boton.setAttribute("aria-current", estado === "activo" ? "step" : "false");
-        const nombre = `${diccionario.nivel} ${id + 1}`;
-        boton.textContent = nombre;
-        boton.setAttribute("aria-label", `${nombre}. ${diccionario[estado]}`);
+        boton.disabled = id > desbloqueado;
+        boton.setAttribute("aria-current", id === numero ? "step" : "false");
     }
 }
 
 export function pintarTextos(elementos, partida, diccionario) {
-    document.documentElement.lang = elementos.idioma.value;
     for (const etiqueta of elementos.etiquetas) {
-        etiqueta.textContent = diccionario[etiqueta.dataset.texto ?? etiqueta.dataset.icono];
+        const clave = etiqueta.dataset.texto ?? etiqueta.dataset.icono;
+        etiqueta.textContent = diccionario[clave];
     }
-    for (const nombre of elementos.tablero.querySelectorAll(".nombre-casilla")) {
-        nombre.textContent = diccionario[nombre.closest(".casilla").dataset.tipo];
+    if (elementos.juego.hidden) {
+        return;
     }
 
+    const mision = diccionario.misiones[partida.numero];
     elementos.niveles.setAttribute("aria-label", diccionario.niveles);
-    elementos.objetivo.textContent = diccionario.objetivos[partida.numero];
-    elementos.explicacion.textContent = diccionario.motivos[partida.numero];
+    elementos.mision.textContent = mision.titulo;
+    elementos["tarea-pergaminos"].textContent = mision.objetivo;
+    elementos["tarea-meta"].textContent = mision.meta ?? diccionario.guiaMeta;
+    elementos.explicacion.textContent = mision.motivo;
+    pintarAviso(elementos.aviso, partida, diccionario);
+}
+
+export function pintarAviso(aviso, partida, diccionario) {
+    let texto = diccionario[partida.mensaje];
+    if (partida.mensaje === "victoria") {
+        texto = diccionario.misiones[partida.numero].victoria;
+    }
+    if (aviso.textContent !== texto) {
+        aviso.textContent = texto;
+    }
+    aviso.dataset.estado = partida.estado;
 }

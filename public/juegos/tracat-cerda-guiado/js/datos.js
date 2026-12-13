@@ -10,6 +10,20 @@ const tiposCasilla = {
     P: "plaza"
 };
 
+const imagenMetro = "img/escena/metro.webp";
+
+export const imagenes = {
+    origen: imagenMetro,
+    destino: imagenMetro,
+    calle: "img/escena/paseo.webp",
+    verde: "img/escena/parque.webp",
+    residencial: "img/escena/residencial.webp",
+    equipamiento: "img/escena/equipamiento.webp",
+    plaza: "img/escena/plaza.webp"
+};
+
+export const tiposTransitables = ["origen", "destino", "calle", "pergamino", "plaza"];
+
 export const flechas = {
     ArrowUp: { fila: -1, columna: 0 },
     ArrowDown: { fila: 1, columna: 0 },
@@ -20,24 +34,41 @@ export const flechas = {
 export const niveles = [
     {
         limite: 6,
-        mapa: ["..EV.", "R..FV", "..GV.", ".R.E.", "S...."]
+        escena: "img/escena/nivel-1.webp",
+        ejes: { x: [105, 376, 645, 878, 1157], y: [100, 377, 606, 879, 1129] },
+        mapa: ["..EV.", "RR.FV", ".RGV.", ".R.E.", "S...."]
     },
     {
-        mapa: ["R.EVF.", "EV.VV.", "..G.V.", "V.V.V.", "..V...", "S.V.G."]
+        escena: "img/escena/nivel-2.webp",
+        ejes: { x: [92, 316, 519, 730, 940, 1144], y: [102, 312, 502, 731, 921, 1157] },
+        pasosCerrados: [[28, 34]],
+        mapa: ["R.EVF.", "EV.VV.", "..G.V.", "V.V.V.", "..V.G.", "S.VR.."]
     },
     {
-        mapa: ["..R.EVF", ".VV.VG.", "..G.V.V", ".V.P...", ".E..GV.", ".VV.V..", "S..R.E."]
+        escena: "img/escena/nivel-3.webp",
+        ejes: { x: [80, 269, 444, 630, 804, 983, 1173], y: [88, 268, 451, 625, 807, 988, 1175] },
+        // La hilera de viviendas al sur de la fuente separa dos paseos paralelos.
+        pasosCerrados: [[24, 31], [25, 32]],
+        mapa: ["..R.EVF", ".VV.VG.", "..G.V.V", ".V.PG..", ".E...V.", ".VV.V..", "S..R.E."]
     }
 ];
 
-export function prepararMapa({ mapa: filas, limite }) {
+export function prepararMapa({ mapa: filas, limite, escena, ejes, pasosCerrados = [] }) {
     const marcas = filas.join("").split("");
     const tipos = marcas.map(marca => tiposCasilla[marca]);
 
     return {
         tamano: filas.length,
         tipos,
+        ejes,
+        pasosCerrados,
+        pasoCerrado(desde, hasta) {
+            return pasosCerrados.some(([a, b]) =>
+                (desde === a && hasta === b) || (desde === b && hasta === a)
+            );
+        },
         limite,
+        escena,
         origen: tipos.indexOf("origen"),
         destino: tipos.indexOf("destino"),
         plaza: tipos.indexOf("plaza"),
@@ -48,248 +79,245 @@ export function prepararMapa({ mapa: filas, limite }) {
 export const textos = {
     ca: {
         titulo: "Traça el camí de Cerdà",
-        saltar: "Ves al tauler",
+        marca: "Cerdà ha perdut el plànol",
+        saltar: "Ves al contingut",
         idioma: "Idioma",
         niveles: "Nivells",
-        nivel: "Nivell",
-        activo: "Actiu",
-        disponible: "Disponible",
-        bloqueado: "Bloquejat",
-        mision: "La teva missió",
-        mapa: "Tauler",
+        bloqueado: "Completa el Memory de Barcelona per obrir aquest joc.",
+        irMemory: "Juga al Memory",
+        lineaTiempo: "Torna al nivell 1",
         pasos: "Passos",
-        pergaminos: "Pergamins",
-        plazaPendiente: "Plaça pendent",
-        plazaVisitada: "Plaça visitada",
-        pendientes: "Pendent",
-        hecho: "Fet",
-        comoJugar: "Com es juga",
-        verPista: "Mostra una pista",
-        controles: "Amb el teclat, prem Retorn a INICI i mou-te amb les fletxes.",
-        porQue: "El plànol de Cerdà",
-        origen: "INICI",
-        destino: "META",
-        verde: "Parc",
+        porQue: "Per què?",
+        leyenda: "Llegenda",
+        origen: "Metro d’inici",
+        destino: "Metro de meta",
+        rotuloOrigen: "Inici",
+        rotuloDestino: "Meta",
+        verde: "Zona verda",
         plaza: "Plaça",
+        guiaInicio: "Arrossega des d’Inici pels carrers. Voreja els parcs.",
+        guiaPlaza: "Passa obligatòriament per la casella marcada Plaça.",
+        guiaMeta: "Acaba a Meta.",
+        plazaPendiente: "Plaça pendent",
+        plazaVisitada: "Plaça connectada",
         calle: "Carrer",
-        residencial: "Edifici",
+        residencial: "Illa residencial",
         equipamiento: "Equipament",
         pergamino: "Pergamí",
+        pergaminos: "Pergamins",
         pergaminoRecogido: "recollit",
+        faltanPergaminos:
+            "Encara falten pergamins. Fes passar el camí per tots abans d’arribar al metro.",
+        parcela: "Aquesta illa està ocupada. Voreja-la pels carrers que la delimiten.",
+        notaPergamino: "Pergamí recollit. Aquesta casella ha de continuar connectada al camí.",
         fila: "Fila",
         columna: "columna",
         tramoTrazado: "tram traçat",
-        posicionActual: "posició actual",
-        siguienteCasilla: "casella suggerida",
         deshacer: "Desfés",
         reiniciar: "Reinicia",
-        confirmar: "Vols esborrar el camí i tornar a començar aquest nivell?",
         siguiente: "Nivell següent",
-        volver: "Torna al nivell 1",
-        inicio: "Toca INICI per començar.",
-        continuar: "Toca una casella del costat.",
-        irMeta: "Segueix el camí fins a META.",
-        irPlaza: "Segueix el camí fins a la plaça.",
-        lado: "Toca una casella del costat.",
-        fuera: "Has arribat a la vora. Busca un carrer dins del tauler.",
-        parcela: "Voreja aquest edifici pel carrer.",
-        protegida: "Voreja aquest parc pel carrer.",
-        repetida: "Aquesta casella ja forma part del camí. Pots desfer un pas.",
-        faltaPlaza: "Passa per la plaça abans d’arribar a META.",
-        rodeo: "Per arribar en 6 passos, busca un camí més directe.",
-        deshecho: "Has desfet un pas.",
-        pergaminoNuevo: "Pergamí recollit.",
-        plazaNueva: "Plaça visitada.",
-        victoria: "Nivell completat",
-        final: "Has completat la demo.",
-        pistaInicio: "Comença a la casella INICI.",
-        direcciones: ["Puja una casella.", "Baixa una casella.", "Ves una casella a l’esquerra.", "Ves una casella a la dreta."],
-        quedan: cantidad => cantidad === 1 ? "Et falta 1 pergamí." : `Et falten ${cantidad} pergamins.`,
-        recoger: cantidad => cantidad === 1 ? "Recull 1 pergamí" : `Recull ${cantidad} pergamins`,
-        retroceder: pasos => pasos === 1 ? "Desfés 1 pas." : `Desfés ${pasos} passos.`,
-        tareaPlaza: "Passa per la plaça",
-        tareaMeta: "Arriba a META",
-        tareaMetaConLimite: "Arriba a META en 6 passos",
-        objetivos: [
-            "Recull el pergamí i arriba a META en 6 passos.",
-            "Recull els dos pergamins. Després, arriba a META.",
-            "Recull els tres pergamins i passa per la plaça. Després, arriba a META."
-        ],
-        motivos: [
-            "A la quadrícula de Cerdà, tres passos horitzontals i tres de verticals són el camí més curt entre les dues boques de metro.",
-            "Els carrers de la quadrícula permeten arribar a diferents llocs i conservar les illes i els parcs.",
-            "Una plaça pot enllaçar els camins de les persones que van a peu."
+        controles:
+            "També pots tocar caselles o fer servir les fletxes.",
+        inicio: "Comença a la boca de metro marcada amb Inici.",
+        continuar: "Segueix pel carrer. Gira a les cantonades.",
+        continuaPlaza:
+            "La plaça ja forma part del camí. Recull els pergamins que faltin i arriba al metro.",
+        lado: "Fes un pas recte amunt, avall, a l’esquerra o a la dreta.",
+        fuera: "Has arribat al límit del plànol. Gira cap a un carrer del tauler.",
+        repetida: "Aquest tram ja forma part del camí. Desfés passos per canviar de direcció.",
+        protegida:
+            "Voreja la zona verda pel carrer.",
+        faltaPlaza: "Passa per la plaça abans d’arribar al destí, així també quedarà connectada.",
+        rodeo: "Amb aquesta volta no hi arribaràs en sis passos. Desfés un tram i busca una ruta més directa.",
+        deshecho: "Has tret l’últim tram. Pots provar una altra direcció.",
+        misiones: [
+            {
+                titulo: "Segueix la quadrícula",
+                objetivo: "Recull el pergamí.",
+                meta: "Arriba a Meta en 6 passos.",
+                motivo: "En aquesta quadrícula, tres passos horitzontals i tres de verticals donen la distància mínima. Tria en quin ordre els fas per passar pel pergamí.",
+                victoria:
+                    "Has recollit el pergamí i connectat les dues boques de metro en sis passos."
+            },
+            {
+                titulo: "Conserva el verd",
+                objetivo:
+                    "Recull els 2 pergamins. Voreja els parcs i els edificis.",
+                motivo: "El camí més curt pot deixar un punt sense servei. Voreja les illes i el verd per incloure els dos punts del plànol.",
+                victoria:
+                    "Has recuperat els dos pergamins i connectat el metro sense travessar cap illa ni zona verda."
+            },
+            {
+                titulo: "Connecta la plaça",
+                objetivo:
+                    "Recull els 3 pergamins.",
+                motivo: "Una plaça pot enllaçar itineraris de vianants. Pensa en l’ordre dels punts per incloure-la sense haver de tornar per un carrer que ja has traçat.",
+                victoria:
+                    "Plànol complet. Has recuperat els tres pergamins i connectat la plaça amb les dues boques de metro."
+            }
         ]
     },
     es: {
         titulo: "Traza el camino de Cerdà",
-        saltar: "Ir al tablero",
+        marca: "Cerdà ha perdido el plano",
+        saltar: "Ir al contenido",
         idioma: "Idioma",
         niveles: "Niveles",
-        nivel: "Nivel",
-        activo: "Activo",
-        disponible: "Disponible",
-        bloqueado: "Bloqueado",
-        mision: "Tu misión",
-        mapa: "Tablero",
+        bloqueado: "Completa el Memory de Barcelona para abrir este juego.",
+        irMemory: "Jugar al Memory",
+        lineaTiempo: "Volver al nivel 1",
         pasos: "Pasos",
-        pergaminos: "Pergaminos",
-        plazaPendiente: "Plaza pendiente",
-        plazaVisitada: "Plaza visitada",
-        pendientes: "Pendiente",
-        hecho: "Hecho",
-        comoJugar: "Cómo jugar",
-        verPista: "Ver pista",
-        controles: "Con el teclado, pulsa Intro en INICIO y muévete con las flechas.",
-        porQue: "El plano de Cerdà",
-        origen: "INICIO",
-        destino: "META",
-        verde: "Parque",
+        porQue: "¿Por qué?",
+        leyenda: "Leyenda",
+        origen: "Metro de inicio",
+        destino: "Metro de meta",
+        rotuloOrigen: "Inicio",
+        rotuloDestino: "Meta",
+        verde: "Zona verde",
         plaza: "Plaza",
+        guiaInicio: "Arrastra desde Inicio por las calles. Rodea los parques.",
+        guiaPlaza: "Pasa obligatoriamente por la casilla marcada Plaza.",
+        guiaMeta: "Termina en Meta.",
+        plazaPendiente: "Plaza pendiente",
+        plazaVisitada: "Plaza conectada",
         calle: "Calle",
-        residencial: "Edificio",
+        residencial: "Manzana residencial",
         equipamiento: "Equipamiento",
         pergamino: "Pergamino",
+        pergaminos: "Pergaminos",
         pergaminoRecogido: "recogido",
+        faltanPergaminos:
+            "Aún faltan pergaminos. Haz que el camino pase por todos antes de llegar al metro.",
+        parcela: "Esta manzana está ocupada. Rodéala por las calles que la delimitan.",
+        notaPergamino: "Pergamino recogido. Esta casilla debe seguir conectada al camino.",
         fila: "Fila",
         columna: "columna",
         tramoTrazado: "tramo trazado",
-        posicionActual: "posición actual",
-        siguienteCasilla: "casilla sugerida",
         deshacer: "Deshacer",
         reiniciar: "Reiniciar",
-        confirmar: "¿Quieres borrar el camino y volver a empezar este nivel?",
         siguiente: "Siguiente nivel",
-        volver: "Volver al nivel 1",
-        inicio: "Toca INICIO para empezar.",
-        continuar: "Toca una casilla de al lado.",
-        irMeta: "Sigue el camino hasta META.",
-        irPlaza: "Sigue el camino hasta la plaza.",
-        lado: "Toca una casilla de al lado.",
-        fuera: "Has llegado al borde. Busca una calle dentro del tablero.",
-        parcela: "Rodea este edificio por la calle.",
-        protegida: "Rodea este parque por la calle.",
-        repetida: "Esta casilla ya forma parte del camino. Puedes deshacer un paso.",
-        faltaPlaza: "Pasa por la plaza antes de llegar a META.",
-        rodeo: "Para llegar en 6 pasos, busca un camino más directo.",
-        deshecho: "Has deshecho un paso.",
-        pergaminoNuevo: "Pergamino recogido.",
-        plazaNueva: "Plaza visitada.",
-        victoria: "Nivel completado",
-        final: "Has completado la demo.",
-        pistaInicio: "Empieza en la casilla INICIO.",
-        direcciones: ["Sube una casilla.", "Baja una casilla.", "Ve una casilla a la izquierda.", "Ve una casilla a la derecha."],
-        quedan: cantidad => cantidad === 1 ? "Te falta 1 pergamino." : `Te faltan ${cantidad} pergaminos.`,
-        recoger: cantidad => cantidad === 1 ? "Recoge 1 pergamino" : `Recoge ${cantidad} pergaminos`,
-        retroceder: pasos => pasos === 1 ? "Deshaz 1 paso." : `Deshaz ${pasos} pasos.`,
-        tareaPlaza: "Pasa por la plaza",
-        tareaMeta: "Llega a META",
-        tareaMetaConLimite: "Llega a META en 6 pasos",
-        objetivos: [
-            "Recoge el pergamino y llega a META en 6 pasos.",
-            "Recoge los dos pergaminos. Después, llega a META.",
-            "Recoge los tres pergaminos y pasa por la plaza. Después, llega a META."
-        ],
-        motivos: [
-            "En la cuadrícula de Cerdà, tres pasos horizontales y tres verticales son el camino más corto entre las dos bocas de metro.",
-            "Las calles de la cuadrícula permiten llegar a distintos lugares y conservar las manzanas y los parques.",
-            "Una plaza puede unir los caminos de las personas que van a pie."
+        controles:
+            "También puedes tocar casillas o usar las flechas.",
+        inicio: "Empieza en la boca de metro marcada con Inicio.",
+        continuar: "Sigue por la calle. Gira en las esquinas.",
+        continuaPlaza:
+            "La plaza ya forma parte del camino. Recoge los pergaminos que falten y llega al metro.",
+        lado: "Da un paso recto arriba, abajo, a la izquierda o a la derecha.",
+        fuera: "Has llegado al borde del plano. Gira hacia una calle del tablero.",
+        repetida: "Este tramo ya forma parte del camino. Deshaz pasos para cambiar de dirección.",
+        protegida:
+            "Rodea la zona verde por la calle.",
+        faltaPlaza:
+            "Pasa por la plaza antes de llegar al destino para que también quede conectada.",
+        rodeo: "Con este rodeo no llegarás en seis pasos. Deshaz un tramo y busca una ruta más directa.",
+        deshecho: "Has quitado el último tramo. Puedes probar otra dirección.",
+        misiones: [
+            {
+                titulo: "Sigue la cuadrícula",
+                objetivo:
+                    "Recoge el pergamino.",
+                meta: "Llega a Meta en 6 pasos.",
+                motivo: "En esta cuadrícula, tres pasos horizontales y tres verticales dan la distancia mínima. Elige en qué orden los das para pasar por el pergamino.",
+                victoria:
+                    "Has recogido el pergamino y conectado las dos bocas de metro en seis pasos."
+            },
+            {
+                titulo: "Conserva el verde",
+                objetivo:
+                    "Recoge los 2 pergaminos. Rodea los parques y edificios.",
+                motivo: "El camino más corto puede dejar un punto sin servicio. Rodea las manzanas y las zonas verdes para incluir los dos puntos del plano.",
+                victoria:
+                    "Has recuperado los dos pergaminos y conectado el metro sin atravesar manzanas ni zonas verdes."
+            },
+            {
+                titulo: "Conecta la plaza",
+                objetivo:
+                    "Recoge los 3 pergaminos.",
+                motivo: "Una plaza puede enlazar itinerarios peatonales. Piensa en el orden de los puntos para incluirla sin volver por una calle que ya has trazado.",
+                victoria:
+                    "Plano completo. Has recuperado los tres pergaminos y conectado la plaza con las dos bocas de metro."
+            }
         ]
     },
     en: {
         titulo: "Trace Cerdà’s route",
-        saltar: "Skip to the board",
+        marca: "Cerdà has lost his plan",
+        saltar: "Skip to the content",
         idioma: "Language",
         niveles: "Levels",
-        nivel: "Level",
-        activo: "Active",
-        disponible: "Available",
-        bloqueado: "Locked",
-        mision: "Your mission",
-        mapa: "Board",
+        bloqueado: "Complete Barcelona Memory to unlock this game.",
+        irMemory: "Play Memory",
+        lineaTiempo: "Back to level 1",
         pasos: "Steps",
-        pergaminos: "Scrolls",
-        plazaPendiente: "Square to visit",
-        plazaVisitada: "Square visited",
-        pendientes: "To do",
-        hecho: "Done",
-        comoJugar: "How to play",
-        verPista: "Show hint",
-        controles: "On a keyboard, press Enter at START and use the arrow keys to move.",
-        porQue: "Cerdà’s plan",
-        origen: "START",
-        destino: "FINISH",
-        verde: "Park",
+        porQue: "Why?",
+        leyenda: "Legend",
+        origen: "Start metro",
+        destino: "Finish metro",
+        rotuloOrigen: "Start",
+        rotuloDestino: "Finish",
+        verde: "Green space",
         plaza: "Square",
+        guiaInicio: "Drag along the streets from Start. Go around the parks.",
+        guiaPlaza: "You must pass through the tile marked Square.",
+        guiaMeta: "End at Finish.",
+        plazaPendiente: "Square still to visit",
+        plazaVisitada: "Square connected",
         calle: "Street",
-        residencial: "Building",
-        equipamiento: "Public building",
+        residencial: "Residential block",
+        equipamiento: "Public facility",
         pergamino: "Scroll",
+        pergaminos: "Scrolls",
         pergaminoRecogido: "collected",
+        faltanPergaminos:
+            "Some scrolls are still missing. Take your route past all of them before reaching the metro.",
+        parcela: "This block is occupied. Follow the streets around it.",
+        notaPergamino: "Scroll collected. Keep this cell connected to your route.",
         fila: "Row",
         columna: "column",
         tramoTrazado: "route segment",
-        posicionActual: "current position",
-        siguienteCasilla: "suggested cell",
         deshacer: "Undo",
         reiniciar: "Restart",
-        confirmar: "Clear your route and restart this level?",
         siguiente: "Next level",
-        volver: "Back to level 1",
-        inicio: "Tap START to begin.",
-        continuar: "Tap a cell next to yours.",
-        irMeta: "Follow the route to FINISH.",
-        irPlaza: "Follow the route to the square.",
-        lado: "Tap a cell next to yours.",
-        fuera: "That’s the edge. Look for a street on the board.",
-        parcela: "Take the street around this building.",
-        protegida: "Take the street around this park.",
-        repetida: "This cell is already on your route. You can undo a step.",
-        faltaPlaza: "Go through the square before you reach FINISH.",
-        rodeo: "Look for a more direct route to finish in 6 steps.",
-        deshecho: "You undid one step.",
-        pergaminoNuevo: "Scroll collected.",
-        plazaNueva: "Square visited.",
-        victoria: "Level complete",
-        final: "You finished the demo.",
-        pistaInicio: "Begin at the START cell.",
-        direcciones: ["Move up one cell.", "Move down one cell.", "Move one cell left.", "Move one cell right."],
-        quedan: cantidad => cantidad === 1 ? "You still need 1 scroll." : `You still need ${cantidad} scrolls.`,
-        recoger: cantidad => cantidad === 1 ? "Collect 1 scroll" : `Collect ${cantidad} scrolls`,
-        retroceder: pasos => pasos === 1 ? "Undo 1 step." : `Undo ${pasos} steps.`,
-        tareaPlaza: "Go through the square",
-        tareaMeta: "Reach FINISH",
-        tareaMetaConLimite: "Reach FINISH in 6 steps",
-        objetivos: [
-            "Collect the scroll and reach FINISH in 6 steps.",
-            "Collect both scrolls. Then reach FINISH.",
-            "Collect the three scrolls and go through the square. Then reach FINISH."
-        ],
-        motivos: [
-            "On Cerdà’s grid, three horizontal steps and three vertical steps make the shortest route between the metro entrances.",
-            "The streets of the grid connect different places while keeping the city blocks and parks intact.",
-            "A square can connect routes for people travelling on foot."
+        controles:
+            "You can also tap cells or use the arrow keys.",
+        inicio: "Begin at the metro entrance marked Start.",
+        continuar: "Follow the street. Turn at the corners.",
+        continuaPlaza:
+            "The square is now on your route. Collect any remaining scrolls and reach the metro.",
+        lado: "Take one step up, down, left or right.",
+        fuera: "You have reached the edge of the plan. Turn back towards a street on the board.",
+        repetida: "This segment is already on the route. Undo steps to change direction.",
+        protegida: "Follow the street around the green space.",
+        faltaPlaza:
+            "Pass through the square before you reach the destination so it stays connected too.",
+        rodeo: "This detour will take more than six steps. Undo and look for a more direct route.",
+        deshecho: "You removed the last segment. Try a different direction.",
+        misiones: [
+            {
+                titulo: "Follow the grid",
+                objetivo:
+                    "Collect the scroll.",
+                meta: "Reach Finish in 6 steps.",
+                motivo: "On this grid, three horizontal and three vertical steps give the shortest distance. Choose their order so you pass the scroll.",
+                victoria:
+                    "You collected the scroll and connected the two metro entrances in six steps."
+            },
+            {
+                titulo: "Keep the green spaces",
+                objetivo:
+                    "Collect both scrolls. Go around parks and buildings.",
+                motivo: "The shortest route might leave a place unserved. Go around the blocks and green spaces to include both points on the plan.",
+                victoria:
+                    "You collected both scrolls and connected the metro entrances while keeping blocks and green spaces intact."
+            },
+            {
+                titulo: "Connect the square",
+                objetivo:
+                    "Collect all 3 scrolls.",
+                motivo: "A square can link walking routes. Plan the order of your stops so you can include it without retracing a street.",
+                victoria:
+                    "Plan complete. You recovered all three scrolls and connected the square to both metro entrances."
+            }
         ]
     }
 };
-
-// Rutas completas por nivel, de la más corta a la más larga. Son índices de casillas.
-export const rutas = [
-    [
-        [20, 15, 10, 11, 12, 7, 8],
-        [20, 21, 22, 17, 12, 7, 8]
-    ],
-    [
-        [30, 24, 25, 19, 13, 14, 15, 21, 27, 33, 34, 28, 29, 23, 17, 11, 5, 4],
-        [30, 24, 25, 19, 13, 14, 15, 21, 27, 33, 34, 35, 29, 23, 17, 11, 5, 4],
-        [30, 24, 25, 19, 13, 14, 15, 21, 27, 28, 34, 35, 29, 23, 17, 11, 5, 4],
-        [30, 31, 25, 19, 13, 14, 15, 21, 27, 33, 34, 28, 29, 23, 17, 11, 5, 4],
-        [30, 31, 25, 19, 13, 14, 15, 21, 27, 33, 34, 35, 29, 23, 17, 11, 5, 4],
-        [30, 31, 25, 19, 13, 14, 15, 21, 27, 28, 34, 35, 29, 23, 17, 11, 5, 4]
-    ],
-    [
-        [42, 35, 28, 21, 14, 15, 16, 23, 24, 31, 32, 25, 26, 19, 12, 13, 6],
-        [42, 35, 28, 21, 14, 15, 16, 17, 24, 31, 32, 25, 26, 19, 12, 13, 6],
-        [42, 35, 28, 21, 14, 15, 16, 17, 24, 23, 30, 31, 32, 25, 26, 19, 12, 13, 6]
-    ]
-];
