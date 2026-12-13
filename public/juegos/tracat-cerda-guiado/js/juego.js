@@ -45,6 +45,31 @@ document.addEventListener(
             actualizarTablero();
         });
 
+        // El sonido es opcional y solo se activa por decisión del jugador.
+        let audio;
+        function tocar(notas) {
+            if (!audio || !elementos.sonido.checked) return;
+            notas.forEach((frecuencia, i) => {
+                const tono = audio.createOscillator();
+                const volumen = audio.createGain();
+                const inicio = audio.currentTime + i * .12;
+                tono.frequency.value = frecuencia;
+                volumen.gain.setValueAtTime(0, inicio);
+                volumen.gain.linearRampToValueAtTime(.055, inicio + .015);
+                volumen.gain.exponentialRampToValueAtTime(.0001, inicio + .26);
+                tono.connect(volumen).connect(audio.destination);
+                tono.start(inicio);
+                tono.stop(inicio + .27);
+            });
+        }
+        elementos.sonido.disabled = !window.AudioContext;
+        elementos.sonido.addEventListener("change", () => {
+            if (!elementos.sonido.checked) return;
+            audio ??= new window.AudioContext();
+            audio.resume();
+            tocar([523]);
+        });
+
         prepararLeyenda();
         elementos.ayuda.open = window.matchMedia("(min-width: 630px) and (min-height: 560px)").matches;
 
@@ -112,11 +137,15 @@ document.addEventListener(
         function mostrarAviso(mensaje, estado = "informacion") {
             partida.mensaje = mensaje;
             partida.estado = estado;
-            pintarAviso(elementos.aviso, partida, diccionario);
+            if (estado === "error") pintarAviso(elementos.aviso, partida, diccionario);
         }
 
         function actualizarTablero() {
             const recogidos = contarPergaminos();
+            const faltaPlaza = mapa.plaza !== -1 && !partida.camino.includes(mapa.plaza);
+            partida.pista = faltaPlaza && recogidos > 0 ? "irPlaza"
+                : recogidos < mapa.totalPergaminos ? "continuar" : "irMeta";
+            pintarAviso(elementos.aviso, partida, diccionario);
             const sugerencias = [];
             if (partida.numero === 0 && partida.camino.length === 1) {
                 for (const posicion of mapa.tipos.keys()) {
@@ -145,9 +174,18 @@ document.addEventListener(
             elementos.aprendizaje.textContent = ficha.idea;
             elementos.reto.textContent = ficha.reto;
             avanzar.textContent = indice === niveles.length - 1 ? diccionario.lineaTiempo : diccionario.siguiente;
+            marcarDetalle(false);
             descubrimiento.showModal();
         }
 
+        function marcarDetalle(activo) {
+            descubrimiento.dataset.detalle = String(activo);
+            elementos.explorar.setAttribute("aria-pressed", String(activo));
+            elementos.explorar.textContent = activo ? diccionario.ocultar
+                : diccionario.descubrimientos[partida.numero].explorar;
+        }
+
+        elementos.explorar.addEventListener("click", () => marcarDetalle(descubrimiento.dataset.detalle !== "true"));
         revisar.addEventListener("click", () => descubrimiento.close());
         avanzar.addEventListener("click", () => {
             descubrimiento.close();
@@ -222,9 +260,12 @@ document.addEventListener(
             camino.push(posicion);
             if (posicion === mapa.destino) {
                 completarNivel();
+                tocar([523, 659, 784, 1047]);
             } else if (posicion === mapa.plaza) {
+                tocar([587, 880]);
                 mostrarAviso("continuaPlaza", "correcto");
             } else if (mapa.tipos[posicion] === "pergamino") {
+                tocar([523, 784]);
                 mostrarAviso("notaPergamino", "correcto");
             } else {
                 mostrarAviso("continuar");

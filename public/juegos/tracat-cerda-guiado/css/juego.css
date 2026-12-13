@@ -541,7 +541,7 @@
 #reto { border-left: 4px solid #b77929; padding-left: .75rem; font-weight: 650; }
 .opciones { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
 .opciones button { flex: 1 1 auto; min-height: 44px; }
-@media (max-height: 510px) { .miniatura { display: none; } }
+@media (max-height: 510px) and (max-width: 559px) { .miniatura svg { height: 5rem; } }
 @media (prefers-reduced-motion: no-preference) {
     #descubrimiento[open] .itinerario {
         stroke-dasharray: 190;
@@ -556,4 +556,46 @@
     0% { visibility: visible; opacity: 1; scale: 1; }
     35% { visibility: visible; opacity: 1; scale: 1.2; }
     100% { visibility: visible; opacity: 0; scale: .8; translate: -50% -115%; }
+}
+
+.audio { display: inline-flex; align-items: center; gap: .3rem; cursor: pointer; min-height: 36px; }
+.audio input { width: 1.1rem; height: 1.1rem; accent-color: var(--ruta); }
+#pergaminos[data-completo="true"] { background: #dce5ce; color: #285138; }
+#pergaminos[data-completo="true"]::before { content: "✓ "; }
+.casilla.trazada[data-tipo="pergamino"]:not(.activa)::after {
+    content: "✓";
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: clamp(16px, 23%, 24px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffda7c;
+    color: #493011;
+    font-weight: 900;
+    font-size: .9rem;
+    box-shadow: 0 0 0 2px #714517;
+}
+#explorar { color: #07597f; border-color: currentColor; background: #fffaf0; min-height: 42px; }
+#explorar[aria-pressed="true"] { background: #07597f; color: white; }
+.detalle, .detalle > * { display: none; }
+[data-detalle="true"] .detalle,
+[data-etapa="1"] .cortes,
+[data-etapa="2"] .copas,
+[data-etapa="3"] .calles { display: inline; }
+@media (max-width: 550px) {
+    .juego-trazado .cabecera .marca { display: none; }
+    .juego-trazado .campo-en-linea { width: 100%; justify-content: space-between; }
+}
+@media (max-height: 510px) and (min-width: 560px) {
+    .postal { display: grid; grid-template-columns: 35% 65%; }
+    .miniatura { display: grid; align-items: center; }
+    .miniatura svg { width: 100%; height: auto; }
+    #descubrimiento { width: 94vw; }
+    .lectura { padding: .7rem; }
+    .lectura p { font-size: 1rem; margin: .35rem 0; }
 }

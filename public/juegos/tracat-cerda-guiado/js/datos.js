@@ -78,23 +78,30 @@ export function prepararMapa({ mapa: filas, limite, escena, ejes, pasosCerrados 
 
 export const textos = {
     ca: {
+        sonido: "So",
+        ocultar: "Amaga la pista",
+        irPlaza: "Passa per la plaça.",
+        irMeta: "Ves a la meta.",
         verRuta: "Veure la ruta",
         logro: "Nivell superat",
         descubrimientos: [
             {
-                titulo: "Per què hi falten les cantonades?",
-                idea: "Fixa’t en les illes de l’Eixample. La cantonada retallada s’anomena xamfrà. Deixa més espai a la cruïlla.",
-                reto: "Nivell 2 · Busca els dos pergamins i voreja els parcs."
+                titulo: "El xamfrà",
+                idea: "Una cantonada retallada deixa més espai a la cruïlla.",
+                explorar: "Veure els xamfrans",
+                reto: "Nivell 2 · Recull dos pergamins sense travessar els parcs."
             },
             {
-                titulo: "Sempre guanya el camí més curt?",
-                idea: "Has fet una volta per recollir els dos pergamins. Quan dissenyem un carrer també importa a quins llocs ens permet arribar.",
-                reto: "Nivell 3 · Localitza la plaça amb la font. Hi has de passar i recollir tres pergamins."
+                titulo: "Ombra a la ciutat",
+                idea: "Els arbres fan ombra i ajuden a refrescar els carrers.",
+                explorar: "Localitzar els arbres",
+                reto: "Nivell 3 · Passa per la plaça i recull tres pergamins."
             },
             {
-                titulo: "Has connectat el barri!",
-                idea: "La teva ruta uneix dues boques de metro amb una plaça. Allà es creuen camins i les persones es poden trobar.",
-                reto: "Mira la ruta. Si quedessis amb un amic a la font, des de quin metro hi arribaries abans?"
+                titulo: "Barri connectat!",
+                idea: "Una plaça connecta diversos carrers. Per això és un bon punt de trobada.",
+                explorar: "Veure els carrers que s’uneixen",
+                reto: "Repte opcional · Quin metro és més a prop de la font?"
             },
         ],
         titulo: "Traça el camí de Cerdà",
@@ -114,8 +121,8 @@ export const textos = {
         rotuloDestino: "Meta",
         verde: "Zona verda",
         plaza: "Plaça",
-        guiaInicio: "Arrossega des d’Inici pels carrers. Voreja els parcs.",
-        guiaPlaza: "Passa obligatòriament per la casella marcada Plaça.",
+        guiaInicio: "Arrossega pels carrers.",
+        guiaPlaza: "Passa per la plaça.",
         guiaMeta: "Acaba a Meta.",
         plazaPendiente: "Plaça pendent",
         plazaVisitada: "Plaça connectada",
@@ -125,10 +132,9 @@ export const textos = {
         pergamino: "Pergamí",
         pergaminos: "Pergamins",
         pergaminoRecogido: "recollit",
-        faltanPergaminos:
-            "Encara falten pergamins. Fes passar el camí per tots abans d’arribar al metro.",
-        parcela: "Aquesta illa està ocupada. Voreja-la pels carrers que la delimiten.",
-        notaPergamino: "Pergamí recollit. Aquesta casella ha de continuar connectada al camí.",
+        faltanPergaminos: "Busca els pergamins que falten.",
+        parcela: "Voreja l’edifici.",
+        notaPergamino: "Pergamí recollit!",
         fila: "Fila",
         columna: "columna",
         tramoTrazado: "tram traçat",
@@ -137,16 +143,15 @@ export const textos = {
         siguiente: "Nivell següent",
         controles:
             "També pots tocar caselles o fer servir les fletxes.",
-        inicio: "Comença a la boca de metro marcada amb Inici.",
-        continuar: "Segueix pel carrer. Gira a les cantonades.",
-        continuaPlaza:
-            "La plaça ja forma part del camí. Recull els pergamins que faltin i arriba al metro.",
+        inicio: "Toca Inici.",
+        continuar: "Busca el pergamí següent.",
+        continuaPlaza: "Plaça connectada!",
         lado: "Fes un pas recte amunt, avall, a l’esquerra o a la dreta.",
         fuera: "Has arribat al límit del plànol. Gira cap a un carrer del tauler.",
         repetida: "Aquest tram ja forma part del camí. Desfés passos per canviar de direcció.",
         protegida:
             "Voreja la zona verda pel carrer.",
-        faltaPlaza: "Passa per la plaça abans d’arribar al destí, així també quedarà connectada.",
+        faltaPlaza: "Passa per la plaça abans de la meta.",
         rodeo: "Amb aquesta volta no hi arribaràs en sis passos. Desfés un tram i busca una ruta més directa.",
         deshecho: "Has tret l’últim tram. Pots provar una altra direcció.",
         misiones: [
@@ -177,23 +182,30 @@ export const textos = {
         ]
     },
     es: {
+        sonido: "Sonido",
+        ocultar: "Ocultar pista",
+        irPlaza: "Pasa por la plaza.",
+        irMeta: "Ve a Meta.",
         verRuta: "Ver mi ruta",
         logro: "Nivel completado",
         descubrimientos: [
             {
-                titulo: "¿Por qué faltan las esquinas?",
-                idea: "Fíjate en las manzanas del Eixample. La esquina recortada se llama chaflán. Deja más espacio en el cruce.",
-                reto: "Nivel 2 · Busca los dos pergaminos y rodea los parques."
+                titulo: "El chaflán",
+                idea: "Una esquina recortada deja más espacio en el cruce.",
+                explorar: "Ver los chaflanes",
+                reto: "Nivel 2 · Recoge dos pergaminos sin cruzar los parques."
             },
             {
-                titulo: "¿Siempre gana el camino más corto?",
-                idea: "Has dado un rodeo para recoger los dos pergaminos. Al diseñar una calle también importa a qué lugares permite llegar.",
-                reto: "Nivel 3 · Localiza la plaza con la fuente. Tienes que pasar por ella y recoger tres pergaminos."
+                titulo: "Sombra en la ciudad",
+                idea: "Los árboles dan sombra y ayudan a refrescar las calles.",
+                explorar: "Localizar los árboles",
+                reto: "Nivel 3 · Pasa por la plaza y recoge tres pergaminos."
             },
             {
-                titulo: "¡Has conectado el barrio!",
-                idea: "Tu ruta une dos bocas de metro con una plaza. Allí se cruzan caminos y las personas pueden encontrarse.",
-                reto: "Mira tu ruta. Si quedaras con un amigo en la fuente, ¿desde qué metro llegarías antes?"
+                titulo: "¡Barrio conectado!",
+                idea: "Una plaza conecta varias calles. Por eso es un buen punto de encuentro.",
+                explorar: "Ver las calles que se unen",
+                reto: "Reto opcional · ¿Qué metro queda más cerca de la fuente?"
             },
         ],
         titulo: "Traza el camino de Cerdà",
@@ -213,8 +225,8 @@ export const textos = {
         rotuloDestino: "Meta",
         verde: "Zona verde",
         plaza: "Plaza",
-        guiaInicio: "Arrastra desde Inicio por las calles. Rodea los parques.",
-        guiaPlaza: "Pasa obligatoriamente por la casilla marcada Plaza.",
+        guiaInicio: "Arrastra por las calles.",
+        guiaPlaza: "Pasa por la plaza.",
         guiaMeta: "Termina en Meta.",
         plazaPendiente: "Plaza pendiente",
         plazaVisitada: "Plaza conectada",
@@ -224,10 +236,9 @@ export const textos = {
         pergamino: "Pergamino",
         pergaminos: "Pergaminos",
         pergaminoRecogido: "recogido",
-        faltanPergaminos:
-            "Aún faltan pergaminos. Haz que el camino pase por todos antes de llegar al metro.",
-        parcela: "Esta manzana está ocupada. Rodéala por las calles que la delimitan.",
-        notaPergamino: "Pergamino recogido. Esta casilla debe seguir conectada al camino.",
+        faltanPergaminos: "Busca los pergaminos que faltan.",
+        parcela: "Rodea el edificio.",
+        notaPergamino: "¡Pergamino recogido!",
         fila: "Fila",
         columna: "columna",
         tramoTrazado: "tramo trazado",
@@ -236,17 +247,15 @@ export const textos = {
         siguiente: "Siguiente nivel",
         controles:
             "También puedes tocar casillas o usar las flechas.",
-        inicio: "Empieza en la boca de metro marcada con Inicio.",
-        continuar: "Sigue por la calle. Gira en las esquinas.",
-        continuaPlaza:
-            "La plaza ya forma parte del camino. Recoge los pergaminos que falten y llega al metro.",
+        inicio: "Toca Inicio.",
+        continuar: "Busca el siguiente pergamino.",
+        continuaPlaza: "¡Plaza conectada!",
         lado: "Da un paso recto arriba, abajo, a la izquierda o a la derecha.",
         fuera: "Has llegado al borde del plano. Gira hacia una calle del tablero.",
         repetida: "Este tramo ya forma parte del camino. Deshaz pasos para cambiar de dirección.",
         protegida:
             "Rodea la zona verde por la calle.",
-        faltaPlaza:
-            "Pasa por la plaza antes de llegar al destino para que también quede conectada.",
+        faltaPlaza: "Pasa por la plaza antes de Meta.",
         rodeo: "Con este rodeo no llegarás en seis pasos. Deshaz un tramo y busca una ruta más directa.",
         deshecho: "Has quitado el último tramo. Puedes probar otra dirección.",
         misiones: [
@@ -278,23 +287,30 @@ export const textos = {
         ]
     },
     en: {
+        sonido: "Sound",
+        ocultar: "Hide hint",
+        irPlaza: "Go through the square.",
+        irMeta: "Go to the finish.",
         verRuta: "View my route",
         logro: "Level complete",
         descubrimientos: [
             {
-                titulo: "Where did the corners go?",
-                idea: "Look at the blocks in the Eixample. A cut-off corner is called a chamfer. It makes more room at the crossing.",
-                reto: "Level 2 · Find both scrolls and go around the parks."
+                titulo: "The chamfer",
+                idea: "A cut-off corner makes more room at a crossing.",
+                explorar: "Show the chamfers",
+                reto: "Level 2 · Collect two scrolls without crossing the parks."
             },
             {
-                titulo: "Is the shortest route always best?",
-                idea: "You took a detour to collect both scrolls. When planning a street, we also need to think about the places people can reach.",
-                reto: "Level 3 · Find the square with the fountain. You must go through it and collect three scrolls."
+                titulo: "Shade in the city",
+                idea: "Trees give us shade and help cool our streets.",
+                explorar: "Spot the trees",
+                reto: "Level 3 · Visit the square and collect three scrolls."
             },
             {
-                titulo: "You connected the neighbourhood!",
-                idea: "Your route links two metro entrances to a square. Paths cross there and people can meet.",
-                reto: "Look at your route. If you met a friend at the fountain, which metro entrance would be closer?"
+                titulo: "Neighbourhood connected!",
+                idea: "A square links several streets. That makes it a good meeting point.",
+                explorar: "Show the connecting streets",
+                reto: "Optional challenge · Which metro entrance is closer to the fountain?"
             },
         ],
         titulo: "Trace Cerdà’s route",
@@ -314,8 +330,8 @@ export const textos = {
         rotuloDestino: "Finish",
         verde: "Green space",
         plaza: "Square",
-        guiaInicio: "Drag along the streets from Start. Go around the parks.",
-        guiaPlaza: "You must pass through the tile marked Square.",
+        guiaInicio: "Drag along the streets.",
+        guiaPlaza: "Go through the square.",
         guiaMeta: "End at Finish.",
         plazaPendiente: "Square still to visit",
         plazaVisitada: "Square connected",
@@ -325,10 +341,9 @@ export const textos = {
         pergamino: "Scroll",
         pergaminos: "Scrolls",
         pergaminoRecogido: "collected",
-        faltanPergaminos:
-            "Some scrolls are still missing. Take your route past all of them before reaching the metro.",
-        parcela: "This block is occupied. Follow the streets around it.",
-        notaPergamino: "Scroll collected. Keep this cell connected to your route.",
+        faltanPergaminos: "Find the missing scrolls.",
+        parcela: "Go around the building.",
+        notaPergamino: "Scroll collected!",
         fila: "Row",
         columna: "column",
         tramoTrazado: "route segment",
@@ -337,16 +352,14 @@ export const textos = {
         siguiente: "Next level",
         controles:
             "You can also tap cells or use the arrow keys.",
-        inicio: "Begin at the metro entrance marked Start.",
-        continuar: "Follow the street. Turn at the corners.",
-        continuaPlaza:
-            "The square is now on your route. Collect any remaining scrolls and reach the metro.",
+        inicio: "Tap Start.",
+        continuar: "Find the next scroll.",
+        continuaPlaza: "Square connected!",
         lado: "Take one step up, down, left or right.",
         fuera: "You have reached the edge of the plan. Turn back towards a street on the board.",
         repetida: "This segment is already on the route. Undo steps to change direction.",
         protegida: "Follow the street around the green space.",
-        faltaPlaza:
-            "Pass through the square before you reach the destination so it stays connected too.",
+        faltaPlaza: "Visit the square before the finish.",
         rodeo: "This detour will take more than six steps. Undo and look for a more direct route.",
         deshecho: "You removed the last segment. Try a different direction.",
         misiones: [

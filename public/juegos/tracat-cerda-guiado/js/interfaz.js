@@ -13,6 +13,8 @@ export function obtenerElementos() {
     const ids = [
         "descubrimiento",
         "logro",
+        "explorar",
+        "sonido",
         "hallazgo",
         "aprendizaje",
         "reto",
@@ -153,6 +155,7 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
     }
     elementos.pasos.textContent = textoPasos;
     elementos.pergaminos.textContent = `${diccionario.pergaminos}: ${recogidos} / ${mapa.totalPergaminos}`;
+    elementos.pergaminos.dataset.completo = String(recogidos === mapa.totalPergaminos);
     const hayPlaza = mapa.plaza !== -1;
     elementos["tarea-plaza"].hidden = !hayPlaza;
     elementos["plaza-estado"].hidden = !hayPlaza;
@@ -195,6 +198,10 @@ export function pintarTextos(elementos, partida, diccionario) {
 
 export function pintarAviso(aviso, partida, diccionario) {
     let texto = diccionario[partida.mensaje];
+    if (partida.mensaje === "continuar") texto = diccionario[partida.pista] ?? texto;
+    if (partida.mensaje === "notaPergamino" || partida.mensaje === "continuaPlaza") {
+        texto += " " + diccionario[partida.pista];
+    }
     if (partida.mensaje === "victoria") {
         texto = diccionario.misiones[partida.numero].victoria;
     }
