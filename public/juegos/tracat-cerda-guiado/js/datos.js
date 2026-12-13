@@ -78,6 +78,25 @@ export function prepararMapa({ mapa: filas, limite, escena, ejes, pasosCerrados 
 
 export const textos = {
     ca: {
+        verRuta: "Veure la ruta",
+        logro: "Nivell superat",
+        descubrimientos: [
+            {
+                titulo: "Per què hi falten les cantonades?",
+                idea: "Fixa’t en les illes de l’Eixample. La cantonada retallada s’anomena xamfrà. Deixa més espai a la cruïlla.",
+                reto: "Nivell 2 · Busca els dos pergamins i voreja els parcs."
+            },
+            {
+                titulo: "Sempre guanya el camí més curt?",
+                idea: "Has fet una volta per recollir els dos pergamins. Quan dissenyem un carrer també importa a quins llocs ens permet arribar.",
+                reto: "Nivell 3 · Localitza la plaça amb la font. Hi has de passar i recollir tres pergamins."
+            },
+            {
+                titulo: "Has connectat el barri!",
+                idea: "La teva ruta uneix dues boques de metro amb una plaça. Allà es creuen camins i les persones es poden trobar.",
+                reto: "Mira la ruta. Si quedessis amb un amic a la font, des de quin metro hi arribaries abans?"
+            },
+        ],
         titulo: "Traça el camí de Cerdà",
         marca: "Cerdà ha perdut el plànol",
         saltar: "Ves al contingut",
@@ -158,6 +177,25 @@ export const textos = {
         ]
     },
     es: {
+        verRuta: "Ver mi ruta",
+        logro: "Nivel completado",
+        descubrimientos: [
+            {
+                titulo: "¿Por qué faltan las esquinas?",
+                idea: "Fíjate en las manzanas del Eixample. La esquina recortada se llama chaflán. Deja más espacio en el cruce.",
+                reto: "Nivel 2 · Busca los dos pergaminos y rodea los parques."
+            },
+            {
+                titulo: "¿Siempre gana el camino más corto?",
+                idea: "Has dado un rodeo para recoger los dos pergaminos. Al diseñar una calle también importa a qué lugares permite llegar.",
+                reto: "Nivel 3 · Localiza la plaza con la fuente. Tienes que pasar por ella y recoger tres pergaminos."
+            },
+            {
+                titulo: "¡Has conectado el barrio!",
+                idea: "Tu ruta une dos bocas de metro con una plaza. Allí se cruzan caminos y las personas pueden encontrarse.",
+                reto: "Mira tu ruta. Si quedaras con un amigo en la fuente, ¿desde qué metro llegarías antes?"
+            },
+        ],
         titulo: "Traza el camino de Cerdà",
         marca: "Cerdà ha perdido el plano",
         saltar: "Ir al contenido",
@@ -240,6 +278,25 @@ export const textos = {
         ]
     },
     en: {
+        verRuta: "View my route",
+        logro: "Level complete",
+        descubrimientos: [
+            {
+                titulo: "Where did the corners go?",
+                idea: "Look at the blocks in the Eixample. A cut-off corner is called a chamfer. It makes more room at the crossing.",
+                reto: "Level 2 · Find both scrolls and go around the parks."
+            },
+            {
+                titulo: "Is the shortest route always best?",
+                idea: "You took a detour to collect both scrolls. When planning a street, we also need to think about the places people can reach.",
+                reto: "Level 3 · Find the square with the fountain. You must go through it and collect three scrolls."
+            },
+            {
+                titulo: "You connected the neighbourhood!",
+                idea: "Your route links two metro entrances to a square. Paths cross there and people can meet.",
+                reto: "Look at your route. If you met a friend at the fountain, which metro entrance would be closer?"
+            },
+        ],
         titulo: "Trace Cerdà’s route",
         marca: "Cerdà has lost his plan",
         saltar: "Skip to the content",

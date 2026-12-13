@@ -11,6 +11,13 @@ export function obtenerElementos() {
         leyendaPlaza: document.getElementById("leyenda-plaza")
     };
     const ids = [
+        "descubrimiento",
+        "logro",
+        "hallazgo",
+        "aprendizaje",
+        "reto",
+        "avanzar",
+        "revisar",
         "juego",
         "bloqueo",
         "tablero",

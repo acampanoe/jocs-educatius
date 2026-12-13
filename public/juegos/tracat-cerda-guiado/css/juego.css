@@ -510,3 +510,50 @@
         font-size: .82rem;
     }
 }
+
+/* Fichas de descubrimiento al terminar cada recorrido. */
+#descubrimiento {
+    width: min(31rem, 94vw);
+    max-height: 92dvh;
+    margin: auto;
+    border: 1px solid #947249;
+    border-radius: 1rem;
+    padding: 0;
+    background: #fffaed;
+    color: #172f42;
+    box-shadow: 0 16px 54px #10253355;
+}
+#descubrimiento::backdrop { background: #102533a8; }
+.miniatura {
+    background: #f0dfbe;
+    display: grid;
+    justify-items: center;
+    border-bottom: 1px solid #dabd91;
+}
+.miniatura svg { height: min(18dvh, 8rem); width: auto; }
+[data-etapa="1"] .jardin,
+#descubrimiento:not([data-etapa="3"]) .fuente { display: none; }
+.lectura { padding: clamp(1rem, 3vh, 1.65rem); }
+#logro { color: #176044; font-size: 1rem; }
+#logro::before { content: "✓ "; }
+#hallazgo { font-size: clamp(1.35rem, 4vw, 1.7rem); margin: .45rem 0; line-height: 1.18; }
+.lectura p { font-size: 1.1rem; line-height: 1.45; margin: .7rem 0; }
+#reto { border-left: 4px solid #b77929; padding-left: .75rem; font-weight: 650; }
+.opciones { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.opciones button { flex: 1 1 auto; min-height: 44px; }
+@media (max-height: 510px) { .miniatura { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+    #descubrimiento[open] .itinerario {
+        stroke-dasharray: 190;
+        animation: dibujar 650ms ease-out;
+    }
+    .casilla.trazada[data-tipo="pergamino"] .pergamino {
+        animation: recoger 450ms ease-out;
+    }
+}
+@keyframes dibujar { from { stroke-dashoffset: 190; } to { stroke-dashoffset: 0; } }
+@keyframes recoger {
+    0% { visibility: visible; opacity: 1; scale: 1; }
+    35% { visibility: visible; opacity: 1; scale: 1.2; }
+    100% { visibility: visible; opacity: 0; scale: .8; translate: -50% -115%; }
+}

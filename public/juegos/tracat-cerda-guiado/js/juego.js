@@ -133,6 +133,27 @@ document.addEventListener(
             guardarProgreso(partida);
         }
 
+        const { descubrimiento, avanzar, revisar } = elementos;
+
+        function mostrarDescubrimiento() {
+            soltarPuntero();
+            const indice = partida.numero;
+            const ficha = diccionario.descubrimientos[indice];
+            descubrimiento.dataset.etapa = String(indice + 1);
+            elementos.logro.textContent = `${diccionario.logro} · ${indice + 1} / ${niveles.length}`;
+            elementos.hallazgo.textContent = ficha.titulo;
+            elementos.aprendizaje.textContent = ficha.idea;
+            elementos.reto.textContent = ficha.reto;
+            avanzar.textContent = indice === niveles.length - 1 ? diccionario.lineaTiempo : diccionario.siguiente;
+            descubrimiento.showModal();
+        }
+
+        revisar.addEventListener("click", () => descubrimiento.close());
+        avanzar.addEventListener("click", () => {
+            descubrimiento.close();
+            cargarNivel((partida.numero + 1) % niveles.length);
+        });
+
         function completarNivel() {
             if (partida.numero < niveles.length - 1 && partida.numero === partida.desbloqueado) {
                 partida.desbloqueado++;
@@ -210,6 +231,8 @@ document.addEventListener(
             }
 
             guardarCambio();
+            // Mostrar la ficha solo al llegar, nunca al restaurar la partida.
+            if (posicion === mapa.destino) mostrarDescubrimiento();
             return true;
         }
 
