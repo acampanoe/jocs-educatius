@@ -15,6 +15,11 @@ export function obtenerElementos() {
         "logro",
         "explorar",
         "sonido",
+        "enfoque",
+        "motivo",
+        "numero-pasos",
+        "numero-pergaminos",
+        "tarea-breve",
         "hallazgo",
         "aprendizaje",
         "reto",
@@ -86,6 +91,10 @@ export function crearTablero(elementos, mapa) {
 
         if (tiposTransitables.includes(tipo)) {
             casilla.classList.add("transitable");
+            const guia = document.createElement("span");
+            guia.classList.add("guia-paso");
+            guia.setAttribute("aria-hidden", "true");
+            casilla.appendChild(guia);
             // Ejes medidos en los fondos de 1254 px, relativos a cada casilla.
             const columna = posicion % tamano;
             const fila = Math.floor(posicion / tamano);
@@ -108,7 +117,7 @@ export function crearTablero(elementos, mapa) {
     }
 }
 
-export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias }) {
+export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos, disponibles }) {
     const { camino, numero, desbloqueado } = partida;
     const { casillas } = elementos;
     const { tamano, limite } = mapa;
@@ -124,7 +133,9 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
         casilla.classList.remove("norte", "sur", "este", "oeste");
         casilla.classList.toggle("trazada", trazada);
         casilla.classList.toggle("activa", posicion === posicionActiva);
-        casilla.classList.toggle("sugerida", sugerencias.includes(posicion));
+        const disponible = disponibles.includes(posicion);
+        casilla.classList.toggle("casilla-disponible", disponible);
+        casilla.classList.toggle("sugerida", disponible && numero === 0 && camino.length === 1);
         casilla.tabIndex = posicion === posicionActiva ? 0 : -1;
 
         const fila = Math.floor(posicion / tamano) + 1;
@@ -149,12 +160,8 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
     }
 
     const pasos = camino.length > 0 ? camino.length - 1 : 0;
-    let textoPasos = `${diccionario.pasos}: ${pasos}`;
-    if (limite) {
-        textoPasos += ` / ${limite}`;
-    }
-    elementos.pasos.textContent = textoPasos;
-    elementos.pergaminos.textContent = `${diccionario.pergaminos}: ${recogidos} / ${mapa.totalPergaminos}`;
+    elementos["numero-pasos"].textContent = limite ? `${pasos} / ${limite}` : String(pasos);
+    elementos["numero-pergaminos"].textContent = `${recogidos} / ${mapa.totalPergaminos}`;
     elementos.pergaminos.dataset.completo = String(recogidos === mapa.totalPergaminos);
     const hayPlaza = mapa.plaza !== -1;
     elementos["tarea-plaza"].hidden = !hayPlaza;
@@ -191,6 +198,7 @@ export function pintarTextos(elementos, partida, diccionario) {
     elementos.niveles.setAttribute("aria-label", diccionario.niveles);
     elementos.mision.textContent = mision.titulo;
     elementos["tarea-pergaminos"].textContent = mision.objetivo;
+    elementos["tarea-breve"].textContent = mision.objetivo.split(". ")[0].replace(/\.?$/, ".");
     elementos["tarea-meta"].textContent = mision.meta ?? diccionario.guiaMeta;
     elementos.explicacion.textContent = mision.motivo;
     pintarAviso(elementos.aviso, partida, diccionario);

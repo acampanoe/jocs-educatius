@@ -1,6 +1,8 @@
 import { flechas, niveles, prepararMapa, textos, tiposTransitables } from "./datos.js";
 
 import {
+    guardarEnfoque,
+    leerEnfoque,
     guardarIdioma,
     guardarProgreso,
     leerIdioma,
@@ -71,7 +73,22 @@ document.addEventListener(
         });
 
         prepararLeyenda();
-        elementos.ayuda.open = window.matchMedia("(min-width: 630px) and (min-height: 560px)").matches;
+        function aplicarEnfoque(activo) {
+            document.body.classList.toggle("modo-enfoque", activo);
+            elementos.enfoque.setAttribute("aria-checked", String(activo));
+            // En la vista clásica se conserva la nota dentro de la leyenda.
+            const contenedor = activo ? elementos.ayuda.parentElement : elementos.ayuda;
+            contenedor.appendChild(elementos.motivo);
+            elementos.motivo.open = false;
+            elementos.ayuda.open = !activo && window.matchMedia("(min-width: 630px) and (min-height: 560px)").matches;
+        }
+
+        aplicarEnfoque(leerEnfoque());
+        elementos.enfoque.addEventListener("click", () => {
+            const activo = !document.body.classList.contains("modo-enfoque");
+            aplicarEnfoque(activo);
+            guardarEnfoque(activo);
+        });
 
         function ultimaCasilla() {
             const camino = partida.camino;
@@ -147,15 +164,16 @@ document.addEventListener(
             partida.pista = faltaPlaza && recogidos > 0 ? "irPlaza"
                 : recogidos < mapa.totalPergaminos ? "continuar" : "irMeta";
             pintarAviso(elementos.aviso, partida, diccionario);
-            const sugerencias = [];
-            if (partida.numero === 0 && partida.camino.length === 1) {
-                for (const posicion of mapa.tipos.keys()) {
-                    if (errorDePaso(posicion) === null) {
-                        sugerencias.push(posicion);
-                    }
+            // Solo avances legales. Retroceder se gestiona por separado en intentarPaso.
+            const disponibles = [];
+            if (partida.camino.length && ultimaCasilla() !== mapa.destino) {
+                const actual = ultimaCasilla();
+                for (const salto of [-mapa.tamano, -1, 1, mapa.tamano]) {
+                    const posicion = actual + salto;
+                    if (errorDePaso(posicion) === null) disponibles.push(posicion);
                 }
             }
-            pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias });
+            pintarTablero({ elementos, mapa, partida, diccionario, recogidos, disponibles });
         }
 
         function guardarCambio() {

@@ -78,6 +78,7 @@ export function prepararMapa({ mapa: filas, limite, escena, ejes, pasosCerrados 
 
 export const textos = {
     ca: {
+        enfoque: "Mode enfocament",
         sonido: "So",
         ocultar: "Torna a comparar",
         irPlaza: "Passa per la plaça.",
@@ -185,6 +186,7 @@ export const textos = {
         ]
     },
     es: {
+        enfoque: "Modo enfoque",
         sonido: "Sonido",
         ocultar: "Volver a comparar",
         irPlaza: "Pasa por la plaza.",
@@ -293,6 +295,7 @@ export const textos = {
         ]
     },
     en: {
+        enfoque: "Focus mode",
         sonido: "Sound",
         ocultar: "Compare again",
         irPlaza: "Go through the square.",

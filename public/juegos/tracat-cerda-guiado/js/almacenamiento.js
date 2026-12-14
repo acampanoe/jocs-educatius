@@ -1,4 +1,5 @@
 const claveProgreso = "cerda_tracat_guiado";
+const claveEnfoque = "cerda_tracat_guiado_enfoque";
 const claveIdioma = "cerda_tracat_guiado_lang";
 
 // Mantiene el juego abierto aunque el navegador no permita guardar.
@@ -44,4 +45,12 @@ export function leerIdioma() {
 
 export function guardarIdioma(codigo) {
     guardarDato(claveIdioma, codigo);
+}
+
+export function leerEnfoque() {
+    return leerDato(claveEnfoque) !== "false";
+}
+
+export function guardarEnfoque(activo) {
+    guardarDato(claveEnfoque, String(activo));
 }

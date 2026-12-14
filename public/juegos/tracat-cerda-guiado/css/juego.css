@@ -595,3 +595,151 @@
     .lectura { padding: .7rem; }
     .lectura p { font-size: 1rem; margin: .35rem 0; }
 }
+
+/* El interruptor permanece disponible en ambas vistas. */
+#enfoque {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    padding: .25rem;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+#enfoque::before {
+    content: "";
+    width: 42px;
+    height: 24px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 12px 50%, white 8px, transparent 9px) #615d58;
+}
+#enfoque[aria-checked="true"]::before {
+    background: radial-gradient(circle at 30px 50%, white 8px, transparent 9px) #07597f;
+}
+.cabecera .campo-en-linea { flex-wrap: wrap; }
+@media (max-width: 760px) {
+    .juego-trazado .cabecera .marca { display: none; }
+    .cabecera .campo-en-linea { width: 100%; justify-content: space-between; gap: .25rem; }
+}
+@media (max-width: 470px) {
+    .juego-trazado .cabecera .campo-en-linea {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+    }
+    .cabecera .audio { justify-self: end; }
+    .cabecera label[for="idioma"] { padding-left: .25rem; }
+}
+
+/* El fondo sigue siendo la escena original. Evitar el doble filtro de los parques. */
+.modo-enfoque .casilla[data-tipo="verde"]::before { content: none; }
+.modo-enfoque .casilla:is([data-tipo="residencial"], [data-tipo="verde"], [data-tipo="equipamiento"]) {
+    -webkit-backdrop-filter: saturate(.55) contrast(.8) brightness(.88) blur(.6px);
+    backdrop-filter: saturate(.55) contrast(.8) brightness(.88) blur(.6px);
+    background-color: rgba(30, 28, 24, .16);
+    border-radius: 6px;
+}
+.modo-enfoque .casilla.transitable {
+    -webkit-backdrop-filter: brightness(1.08) contrast(1.06);
+    backdrop-filter: brightness(1.08) contrast(1.06);
+}
+.guia-paso, #tarea-breve { display: none; }
+.modo-enfoque .guia-paso {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.modo-enfoque .guia-paso::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    top: calc(var(--y) * 100%);
+    translate: -50% -50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .65);
+    box-shadow: 0 1px 3px 1px #201806ab;
+}
+.modo-enfoque .casilla:is([data-tipo="origen"], [data-tipo="destino"]) { --anillo: #ffd60a; }
+.modo-enfoque .casilla:is([data-tipo="pergamino"], [data-tipo="plaza"]) { --anillo: #00f5d4; }
+.modo-enfoque .casilla:is([data-tipo="origen"], [data-tipo="destino"], [data-tipo="pergamino"], [data-tipo="plaza"]) {
+    box-shadow: inset 0 0 0 1px #182736, inset 0 0 0 4px var(--anillo), inset 0 0 0 5px #182736;
+    border-radius: 6px;
+}
+.modo-enfoque .casilla:is([data-tipo="origen"], [data-tipo="plaza"]):not(.trazada)::after,
+.modo-enfoque .casilla.sugerida::after { content: none; }
+.modo-enfoque .casilla .pergamino { transform: rotate(-10deg) scale(1.2); }
+.modo-enfoque .casilla-disponible .guia-paso::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 2px dashed #ffd60a;
+    border-radius: 4px;
+    filter: drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111);
+}
+.modo-enfoque .casilla.trazada::before {
+    --vertical: calc(var(--x) * (100% + 8px) - 4px);
+    --horizontal: calc(var(--y) * (100% + 8px) - 4px);
+    background-size: 8px calc(var(--y) * 100% + 4px),
+        8px calc((1 - var(--y)) * 100% + 4px),
+        calc((1 - var(--x)) * 100% + 4px) 8px, calc(var(--x) * 100% + 4px) 8px;
+    filter: drop-shadow(0 0 1px white) drop-shadow(0 0 2px white);
+}
+.modo-enfoque #tablero { --ruta: #003e70; }
+.modo-enfoque .casilla:focus-visible {
+    outline: 3px solid white;
+    outline-offset: -8px;
+}
+.modo-enfoque .casilla:focus-visible .guia-paso { box-shadow: inset 0 0 0 10px #142c4380; }
+
+/* Panel de lectura. Los contadores se adelantan sin alterar la vista clásica. */
+.contadores strong { font-weight: inherit; }
+.modo-enfoque .distribucion { gap: .8775rem 1.35rem; padding: .8775rem; }
+.modo-enfoque :is(.cabecera-mapa, .panel-acciones, .cuaderno, .acciones .boton, .nota, .leyenda, .contadores p),
+.modo-enfoque #objetivo, .modo-enfoque #aviso, .modo-enfoque #controles {
+    font-size: max(18px, 1.125rem);
+    line-height: 1.5;
+}
+.modo-enfoque .cabecera-mapa { gap: .6075rem; }
+.modo-enfoque .cabecera-mapa h2 { font-size: max(20px, 1.25rem); }
+.modo-enfoque .guia { padding: .675rem .8775rem; }
+.modo-enfoque .contadores {
+    order: -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: #fffcf4;
+    padding: .6rem;
+    border: 1px solid #927758;
+    border-radius: var(--radio);
+    text-align: center;
+}
+.modo-enfoque .contadores p { padding: 0; border: 0; background: transparent; overflow-wrap: anywhere; }
+.modo-enfoque #pergaminos[data-completo="true"]::before { content: none; }
+.modo-enfoque #pergaminos[data-completo="true"] strong::before { content: "✓ "; }
+.modo-enfoque .contadores strong { display: block; font-size: max(22px, 1.375rem); font-weight: 800; }
+.modo-enfoque #plaza-estado { grid-column: 1 / -1; }
+.modo-enfoque #objetivo { gap: .2rem; margin-top: .4725rem; }
+.modo-enfoque #objetivo > :first-child, .modo-enfoque #tarea-pergaminos { display: none; }
+.modo-enfoque #tarea-breve { display: list-item; }
+.modo-enfoque .panel-acciones, .modo-enfoque .acciones { gap: .4725rem; }
+.modo-enfoque .acciones .boton { min-height: 48px; padding: .475rem .7rem; flex: 1 1 auto; }
+.modo-enfoque .cuaderno { padding-top: .675rem; }
+.modo-enfoque .cuaderno summary { padding-block: .35rem; }
+.modo-enfoque .leyenda { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+#enfoque:focus-visible, .modo-enfoque :is(.acciones .boton, summary):focus-visible {
+    outline: 3px solid #102f4a;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
+}
+@media (max-width: 629px) {
+    .modo-enfoque .distribucion { gap: .6075rem; padding: .675rem; }
+    .modo-enfoque .cabecera-mapa { gap: .405rem; }
+    .modo-enfoque .guia { padding: .4725rem .675rem; }
+    .modo-enfoque #tablero { width: min(100%, 32rem); }
+}
