@@ -91,10 +91,6 @@ export function crearTablero(elementos, mapa) {
 
         if (tiposTransitables.includes(tipo)) {
             casilla.classList.add("transitable");
-            const guia = document.createElement("span");
-            guia.classList.add("guia-paso");
-            guia.setAttribute("aria-hidden", "true");
-            casilla.appendChild(guia);
             // Ejes medidos en los fondos de 1254 px, relativos a cada casilla.
             const columna = posicion % tamano;
             const fila = Math.floor(posicion / tamano);
@@ -102,6 +98,12 @@ export function crearTablero(elementos, mapa) {
             const y = mapa.ejes.y[fila] * tamano / 1254 - fila;
             casilla.style.setProperty("--x", x);
             casilla.style.setProperty("--y", y);
+        }
+        if (rotulos[tipo] || tipo === "pergamino") {
+            const anillo = document.createElement("span");
+            anillo.classList.add("anillo-objetivo");
+            anillo.setAttribute("aria-hidden", "true");
+            casilla.appendChild(anillo);
         }
         if (tipo === "pergamino") {
             casilla.appendChild(crearIcono(tipo));
@@ -117,7 +119,7 @@ export function crearTablero(elementos, mapa) {
     }
 }
 
-export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos, disponibles }) {
+export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias }) {
     const { camino, numero, desbloqueado } = partida;
     const { casillas } = elementos;
     const { tamano, limite } = mapa;
@@ -133,9 +135,7 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
         casilla.classList.remove("norte", "sur", "este", "oeste");
         casilla.classList.toggle("trazada", trazada);
         casilla.classList.toggle("activa", posicion === posicionActiva);
-        const disponible = disponibles.includes(posicion);
-        casilla.classList.toggle("casilla-disponible", disponible);
-        casilla.classList.toggle("sugerida", disponible && numero === 0 && camino.length === 1);
+        casilla.classList.toggle("sugerida", sugerencias.includes(posicion));
         casilla.tabIndex = posicion === posicionActiva ? 0 : -1;
 
         const fila = Math.floor(posicion / tamano) + 1;

@@ -164,16 +164,15 @@ document.addEventListener(
             partida.pista = faltaPlaza && recogidos > 0 ? "irPlaza"
                 : recogidos < mapa.totalPergaminos ? "continuar" : "irMeta";
             pintarAviso(elementos.aviso, partida, diccionario);
-            // Solo avances legales. Retroceder se gestiona por separado en intentarPaso.
-            const disponibles = [];
-            if (partida.camino.length && ultimaCasilla() !== mapa.destino) {
-                const actual = ultimaCasilla();
-                for (const salto of [-mapa.tamano, -1, 1, mapa.tamano]) {
-                    const posicion = actual + salto;
-                    if (errorDePaso(posicion) === null) disponibles.push(posicion);
+            const sugerencias = [];
+            if (partida.numero === 0 && partida.camino.length === 1) {
+                for (const posicion of mapa.tipos.keys()) {
+                    if (errorDePaso(posicion) === null) {
+                        sugerencias.push(posicion);
+                    }
                 }
             }
-            pintarTablero({ elementos, mapa, partida, diccionario, recogidos, disponibles });
+            pintarTablero({ elementos, mapa, partida, diccionario, recogidos, sugerencias });
         }
 
         function guardarCambio() {
