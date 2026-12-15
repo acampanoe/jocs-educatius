@@ -32,6 +32,7 @@ function buildBoard(game) {
   board.style.setProperty("--rows", game.rows);
   board.innerHTML = "";
 
+  const labelCount = { 1: 0, 2: 0, 3: 0, 4: 0 }; // para poner el nombre de la línea cada pocas casillas
   for (let r = 0; r < game.rows; r++) {
     for (let c = 0; c < game.cols; c++) {
       const cell = game.grid[r][c];
@@ -57,6 +58,17 @@ function buildBoard(game) {
         const next = cellAt(game, around[i][0], around[i][1]);
         if (next !== null && next.type !== "wall" && shareLine(cell, next)) {
           div.classList.add(around[i][2]);
+        }
+      }
+
+      if (cell.type === "track") {
+        // el nombre de la línea escrito sobre la vía (no solo el color)
+        labelCount[cell.lines[0]]++;
+        if (labelCount[cell.lines[0]] % 4 === 1) {
+          const tag = document.createElement("b");
+          tag.className = "line-tag";
+          tag.textContent = LINE_NAMES[cell.lines[0]];
+          div.appendChild(tag);
         }
       }
 
@@ -99,6 +111,14 @@ function render(game) {
   token.style.top = here.offsetTop + "px";
   token.style.width = here.offsetWidth + "px";
   token.style.height = here.offsetWidth + "px";
+  // etiqueta para lectores de pantalla: dónde está la ficha
+  const cellNow = cellAt(game, game.row, game.col);
+  token.setAttribute("role", "img");
+  if (cellNow.type === "station") {
+    token.setAttribute("aria-label", t("token_at", { station: t(cellNow.nameKey), line: LINE_NAMES[game.line] }));
+  } else {
+    token.setAttribute("aria-label", t("token_on", { line: LINE_NAMES[game.line] }));
+  }
 
   // primero se quita la marca de trozo a todas las casillas...
   const cells = document.querySelectorAll(".cell");
@@ -152,6 +172,8 @@ function renderLineSelector(game) {
   } else {
     byId("line-label").textContent = t("line_prompt");
   }
+  // en un cruce de líneas el cuadro se resalta para que se vea dónde cambiar
+  byId("line-selector").classList.toggle("choose", lines.length > 1);
 
   // los botones solo se vuelven a crear si ha cambiado algo
   const state = lines.join(",") + "/" + game.line;
@@ -206,15 +228,9 @@ function showMessage(text, kind) {
   el.dataset.kind = kind;
 }
 
-// Quita los nombres de las estaciones (se llama a los 3 segundos).
-function hideNames() {
-  byId("board").classList.remove("show-names");
-}
-
-// Enseña los nombres de todas las estaciones durante 3 segundos.
-function flashNames() {
-  byId("board").classList.add("show-names");
-  setTimeout(hideNames, 3000);
+// Enseña u oculta los nombres y se quedan así hasta que se vuelva a pulsar. Devuelve true si quedan visibles.
+function toggleNames() {
+  return byId("board").classList.toggle("show-names");
 }
 
 // Los botones "Nivel 1, 2, 3". Un nivel está bloqueado hasta superar el anterior.
@@ -322,17 +338,37 @@ function planElement() {
   return wrap;
 }
 
-// La lista de instrucciones de "Cómo se juega"
+// Las 3 instrucciones de "Cómo se juega": cortas y con un icono grande
 function howToElement() {
-  const keys = ["how_who", "how_goal", "how_move", "how_map", "how_lines", "how_obstacles", "how_score", "how_time"];
-  const list = document.createElement("ul");
-  list.className = "how-list";
-  for (let i = 0; i < keys.length; i++) {
+  const steps = [
+    { icon: "🎩", key: "how_1" },
+    { icon: "▦", key: "how_2" },
+    { icon: "⚑", key: "how_3" },
+  ];
+  const wrap = document.createElement("div");
+  const list = document.createElement("ol");
+  list.className = "how-steps";
+  for (let i = 0; i < steps.length; i++) {
     const item = document.createElement("li");
-    item.textContent = t(keys[i]);
+    const icon = document.createElement("span");
+    icon.className = "how-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = steps[i].icon;
+    const text = document.createElement("span");
+    text.textContent = t(steps[i].key);
+    item.appendChild(icon);
+    item.appendChild(text);
     list.appendChild(item);
   }
-  return list;
+  wrap.appendChild(list);
+
+  // las teclas de flechas
+  const keys = document.createElement("img");
+  keys.src = "img/flechas.svg";
+  keys.alt = "";
+  keys.className = "how-keys";
+  wrap.appendChild(keys);
+  return wrap;
 }
 
 // Pone los textos fijos de la página en el idioma actual.
